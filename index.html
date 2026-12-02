@@ -134,6 +134,7 @@
     outline: none;
   }
   .row.dragging { cursor: grabbing; }
+  .tag::after { content: " +"; opacity: .55; }
   .row:focus-visible { outline: 2px dashed rgba(8, 72, 45, .35); outline-offset: -6px; border-radius: 12px; }
   .card {
     position: absolute; left: 0; top: 0;
@@ -192,6 +193,64 @@
     left: calc(-110 * var(--u)); top: calc(-20 * var(--u));
     width: calc(110 * var(--u)); height: calc(60 * var(--u));
     overflow: visible; pointer-events: none;
+  }
+
+  /* ---------- Product popup ---------- */
+  html.modal-open, html.modal-open body { overflow: hidden; }
+  .sheet {
+    margin: auto; padding: 0; border: none;
+    width: min(880px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    border-radius: 26px;
+    background: var(--bg);
+    color: var(--ink);
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(8, 40, 24, .45);
+  }
+  .sheet::backdrop { background: rgba(16, 24, 18, .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .sheet-in { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); }
+  .sheet-media { position: relative; aspect-ratio: 3 / 5; max-height: calc(100dvh - 32px); background: var(--crumb); }
+  .sheet-media img, .sheet-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sheet-body { position: relative; padding: 56px 48px 44px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  .sheet-eyebrow {
+    align-self: flex-start;
+    padding: 7px 14px; border-radius: 999px;
+    background: var(--mint); color: var(--forest);
+    font: 500 13.5px/1 Inter, sans-serif;
+  }
+  .sheet h2 { font: 700 clamp(30px, 3.4vw, 42px)/1.04 "Inter Tight", Inter, sans-serif; letter-spacing: -0.03em; }
+  .sheet-desc { font: 400 17px/1.6 Inter, sans-serif; color: var(--sub); max-width: 40ch; }
+  .sheet-note { font: 600 26px/1 Caveat, cursive; color: var(--forest); transform: rotate(-3deg); transform-origin: left center; margin-top: 2px; }
+  .sheet-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .sheet-btn {
+    height: 52px; padding: 0 24px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 500 16px/1 Inter, sans-serif; cursor: pointer; border: none;
+    transition: background-color .2s, transform .2s;
+  }
+  .sheet-btn.primary { background: var(--forest); color: #fff; }
+  .sheet-btn.primary:hover { background: #0B5A39; transform: translateY(-1px); }
+  .sheet-btn.ghost { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(16, 20, 16, .1); }
+  .sheet-btn.ghost:hover { background: #fbfdf8; }
+  .sheet-btn svg { width: 16px; height: 16px; }
+  .sheet-close {
+    position: absolute; top: 16px; right: 16px;
+    width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer;
+    background: #fff; color: var(--ink);
+    box-shadow: inset 0 0 0 1px rgba(16, 20, 16, .08);
+    display: grid; place-items: center;
+    transition: transform .2s;
+  }
+  .sheet-close:hover { transform: rotate(90deg); }
+  .sheet-close svg { width: 16px; height: 16px; }
+  .sheet :focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
+  @media (max-width: 680px) {
+    .sheet { border-radius: 22px; overflow-y: auto; }
+    .sheet-in { grid-template-columns: 1fr; }
+    .sheet-media { aspect-ratio: 4 / 3; max-height: 44dvh; }
+    .sheet-body { padding: 26px 22px 24px; gap: 14px; }
+    .sheet-desc { font-size: 16px; }
+    .sheet-btn { flex: 1 1 auto; justify-content: center; }
   }
 
   /* ---------- Phones ---------- */
@@ -286,6 +345,28 @@
 
 </main>
 
+<dialog class="sheet" id="bake" aria-labelledby="bake-name">
+  <div class="sheet-in">
+    <div class="sheet-media" id="bake-media"></div>
+    <div class="sheet-body">
+      <button class="sheet-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <span class="sheet-eyebrow">Niantic Bay Sourdough</span>
+      <h2 id="bake-name"></h2>
+      <p class="sheet-desc" id="bake-desc"></p>
+      <p class="sheet-note" aria-hidden="true">baked fresh for each drop ✿</p>
+      <div class="sheet-actions">
+        <a class="sheet-btn primary" id="bake-order" href="#" target="_blank" rel="noopener">
+          Order now
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <button class="sheet-btn ghost" type="button" data-close>Keep browsing</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <script>
 (() => {
   'use strict';
@@ -304,6 +385,9 @@
     { img: 'assets/blueberry.jpg',        tag: 'Blueberry',        name: 'Blueberry Sourdough',         desc: 'Juicy blueberries swirled through a golden, lightly sweet loaf.' },
     { video: 'assets/salted-chocolate-chip-cookies.mp4', img: 'assets/salted-chocolate-chip-cookies-poster.webp', tag: 'Salted Choc Chip', name: 'Salted Chocolate Chip Cookies', desc: 'Brown-butter sourdough cookies with dark chocolate and flaky salt.' },
   ];
+
+  const ORDER_URL = 'https://www.hotplate.com/nianticbaysourdough/2192798f-f786-430f-be27-4a9d75c94595';
+  document.querySelectorAll('.signup, .btn').forEach(a => { a.href = ORDER_URL; a.target = '_blank'; a.rel = 'noopener'; });
 
   const root  = document.documentElement;
   const frame = document.getElementById('frame');
@@ -439,6 +523,9 @@
       const tl = (cy - hl / 2 - top) * u, bl = (cy + hl / 2 - top) * u;
       const tr = (cy - hr / 2 - top) * u, br = (cy + hr / 2 - top) * u;
 
+      // Hit box (px, relative to the row) for click → popup
+      c.x0 = xl * u; c.x1 = xr * u; c.y0 = (top - OY) * u; c.y1 = c.y0 + bh; c.cx = x;
+
       const st = c.el.style;
       st.width = f(bw) + 'px';
       st.height = f(bh) + 'px';
@@ -465,10 +552,12 @@
 
   /* ---------- Drag / fling ---------- */
   let dragging = false, lastX = 0, samples = [], pid = null;
+  let downX = 0, downT = 0, moved = false;
 
   row.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     dragging = true; pid = e.pointerId;
+    downX = e.clientX; downT = performance.now(); moved = false;
     lastX = e.clientX; vel = 0;
     samples = [{ t: performance.now(), x: e.clientX }];
     try { row.setPointerCapture(pid); } catch (err) {}
@@ -479,6 +568,7 @@
     if (!dragging || e.pointerId !== pid) return;
     const dx = e.clientX - lastX;
     lastX = e.clientX;
+    if (Math.abs(e.clientX - downX) > 6) moved = true;
     s -= dx / u;                              // 1:1 with the pointer
     const t = performance.now();
     samples.push({ t, x: e.clientX });
@@ -494,6 +584,13 @@
       const fingerV = -((b.x - a.x) / u) / dt;          // ds/dt the finger was producing
       vel = Math.max(-4000, Math.min(4000, fingerV)) - AUTO;
     } else vel = -AUTO;                                  // released while still → resume from rest
+    // A tap (no drag) opens that bake's popup
+    if (e && e.type === 'pointerup' && !moved && performance.now() - downT < 500) {
+      const r = row.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const hit = cards.find(c => c.shown && x >= c.x0 && x <= c.x1 && y >= c.y0 && y <= c.y1);
+      if (hit) { vel = 0; openBake(cards.indexOf(hit)); }
+    }
   };
   row.addEventListener('pointerup', endDrag);
   row.addEventListener('pointercancel', endDrag);
@@ -502,7 +599,54 @@
   row.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') { vel += 420; e.preventDefault(); }
     else if (e.key === 'ArrowLeft') { vel -= 420; e.preventDefault(); }
+    else if (e.key === 'Enter' || e.key === ' ') {
+      // open the card nearest the centre
+      let best = null;
+      cards.forEach(c => { if (c.shown && (!best || Math.abs(c.cx - C) < Math.abs(best.cx - C))) best = c; });
+      if (best) { e.preventDefault(); openBake(cards.indexOf(best)); }
+    }
   });
+
+  /* ---------- Product popup ---------- */
+  const dlg = document.getElementById('bake');
+  const dlgMedia = document.getElementById('bake-media');
+  let modalOpen = false;
+
+  function openBake(i) {
+    const b = BAKES[i % BAKES.length];
+    document.getElementById('bake-name').textContent = b.name;
+    document.getElementById('bake-desc').textContent = b.desc;
+    document.getElementById('bake-order').href = ORDER_URL;
+    let m;
+    if (b.video && !reduce) {
+      m = document.createElement('video');
+      m.muted = true; m.loop = true; m.playsInline = true; m.autoplay = true;
+      m.setAttribute('playsinline', ''); m.setAttribute('muted', '');
+      m.poster = b.img; m.src = b.video;
+    } else {
+      m = document.createElement('img');
+      m.src = b.img; m.alt = b.name;
+    }
+    dlgMedia.replaceChildren(m);
+    modalOpen = true;
+    root.classList.add('modal-open');
+    dlg.showModal();
+    if (!reduce) {
+      dlg.animate([{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+        { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      m.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+  }
+  function closeBake() {
+    if (!dlg.open) return;
+    if (reduce) { dlg.close(); return; }
+    const a = dlg.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px) scale(.98)' }],
+      { duration: 200, easing: 'ease-in' });
+    a.onfinish = () => dlg.close();
+  }
+  dlg.addEventListener('close', () => { modalOpen = false; root.classList.remove('modal-open'); dlgMedia.replaceChildren(); row.focus({ preventScroll: true }); });
+  dlg.addEventListener('cancel', e => { e.preventDefault(); closeBake(); });
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) closeBake(); });
 
   /* ---------- Frame loop ---------- */
   let last = now();
@@ -510,7 +654,7 @@
     const n = now();
     const dt = Math.min(0.1, Math.max(0, (n - last) / 1000));
     last = n;
-    if (!dragging) {
+    if (!dragging && !modalOpen) {
       s += (AUTO + vel) * dt;
       vel *= Math.pow(DECAY, dt);
       if (Math.abs(vel) < 0.5) vel = 0;
