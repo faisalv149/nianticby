@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Niantic Bay Sourdough — Organic Sourdough, Baked with Patience</title>
+<meta name="description" content="Sourdough bread made with wholesome organic ingredients, plus seasonal sourdough sweet treats. Subscribe to hear about the next drop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter+Tight:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // Hide the frame until fonts are ready so the entrance never plays on fallback type.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('pre');
+</script>
+<style>
+  :root {
+    --bg: #F5F8EF;
+    --forest: #08482D;
+    --mint: #DAE7C7;
+    --ink: #101410;
+    --sub: #5E5E61;
+    --crumb: #E9DFCD;
+    --u: min(calc(100vw / 1440), calc(100vh / 1080));
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); }
+  body {
+    overflow: hidden;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  a { color: inherit; text-decoration: none; }
+  html.pre .frame { visibility: hidden; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Frame: 1440 × 1080, contained + centred ---------- */
+  .frame {
+    position: absolute;
+    left: calc((100vw - 1440 * var(--u)) / 2);
+    top: calc((100vh - 1080 * var(--u)) / 2);
+    width: calc(1440 * var(--u));
+    height: calc(1080 * var(--u));
+    overflow: hidden;
+  }
+
+  /* ---------- Top bar ---------- */
+  .logo {
+    position: absolute; z-index: 4;
+    left: calc(37 * var(--u)); top: calc(36 * var(--u));
+    display: flex; align-items: center; gap: calc(9 * var(--u));
+    font: 700 calc(22 * var(--u))/1 "Inter Tight", Inter, sans-serif;
+    letter-spacing: -0.025em;
+  }
+  .logo svg { width: calc(28 * var(--u)); height: calc(28 * var(--u)); flex: none; }
+
+  .nav {
+    position: absolute; z-index: 4;
+    left: calc(505 * var(--u)); top: calc(29 * var(--u));
+    height: calc(40 * var(--u));
+    display: flex; align-items: center; gap: calc(31 * var(--u));
+  }
+  .nav a { font: 400 calc(16.4 * var(--u))/1 Inter, sans-serif; color: #1D221D; transition: color .2s; }
+  .nav a:hover { color: var(--forest); }
+
+  .pill {
+    position: absolute; z-index: 4;
+    top: calc(29 * var(--u)); height: calc(40 * var(--u));
+    border-radius: 999px;
+    display: grid; place-items: center;
+    font: 500 calc(15 * var(--u))/1 Inter, sans-serif;
+    transition: background-color .2s;
+  }
+  .login { left: calc(1211 * var(--u)); width: calc(92 * var(--u)); background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(16, 20, 16, .07); }
+  .signup { left: calc(1304 * var(--u)); width: calc(97 * var(--u)); background: var(--forest); color: #fff; }
+  .login:hover { background: #fbfdf8; }
+  .signup:hover { background: #0B5A39; }
+
+  /* ---------- Copy ---------- */
+  .badge {
+    position: absolute; z-index: 3;
+    left: calc(575 * var(--u)); top: calc(115 * var(--u));
+    width: calc(292 * var(--u)); height: calc(37 * var(--u));
+    border-radius: 999px; background: var(--mint); color: var(--forest);
+    display: grid; place-items: center;
+    font: 500 calc(16.6 * var(--u))/1 Inter, sans-serif;
+    white-space: nowrap;
+  }
+  h1 {
+    position: absolute; z-index: 3; left: 0; right: 0;
+    top: calc(176 * var(--u));
+    text-align: center;
+    font: 700 calc(88 * var(--u))/calc(92 * var(--u)) "Inter Tight", Inter, sans-serif;
+    color: var(--ink);
+  }
+  h1 span { display: block; }
+  h1 .l1 { letter-spacing: -0.035em; }
+  h1 .l2 { letter-spacing: -0.022em; }
+  .sub {
+    position: absolute; z-index: 3; left: 0; right: 0;
+    top: calc(394 * var(--u));
+    text-align: center;
+    font: 400 calc(20.8 * var(--u))/calc(32 * var(--u)) Inter, sans-serif;
+    color: var(--sub);
+  }
+
+  /* ---------- Hand-drawn notes ---------- */
+  .note {
+    position: absolute; z-index: 5;
+    font: 600 calc(34 * var(--u))/calc(33 * var(--u)) Caveat, cursive;
+    color: var(--forest);
+    transform-origin: 0 0;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .n-seen { left: calc(1212 * var(--u)); top: calc(310 * var(--u)); transform: rotate(16deg); }
+  .doodles {
+    position: absolute; inset: 0; z-index: 5;
+    width: 100%; height: 100%;
+    pointer-events: none; overflow: visible;
+  }
+  .stroke { fill: none; stroke: var(--forest); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Card row ---------- */
+  .row {
+    position: absolute; z-index: 1; left: 0;
+    top: calc(480 * var(--u));
+    width: 100%; height: calc(410 * var(--u));
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  .row.dragging { cursor: grabbing; }
+  .row:focus-visible { outline: 2px dashed rgba(8, 72, 45, .35); outline-offset: -6px; border-radius: 12px; }
+  .card {
+    position: absolute; left: 0; top: 0;
+    background: var(--crumb);
+    contain: strict;
+    pointer-events: none;
+    will-change: transform, clip-path;
+    visibility: hidden;
+  }
+  .shot {
+    position: absolute; left: 0; top: 0;
+    width: 600px; height: 1000px;          /* 3:5 photo, scaled per card */
+    transform-origin: 0 0;
+    will-change: transform;
+    opacity: 0; transition: opacity .6s ease;
+    -webkit-user-drag: none;
+  }
+  .shot.on { opacity: 1; }
+  video.shot { object-fit: cover; }
+  .tag {
+    position: absolute; left: 0; top: 0;
+    height: calc(26 * var(--cu, 1px));
+    padding: 0 calc(10 * var(--cu, 1px));
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .74);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    color: var(--forest);
+    font: 500 calc(12.5 * var(--cu, 1px))/calc(26 * var(--cu, 1px)) Inter, sans-serif;
+    white-space: nowrap;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta {
+    position: absolute; z-index: 4;
+    left: calc(626 * var(--u)); top: calc(901 * var(--u));
+    width: calc(190 * var(--u)); height: calc(74 * var(--u));
+  }
+  .ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .btn {
+    position: absolute;
+    left: calc(9 * var(--u)); top: calc(8 * var(--u));
+    width: calc(172 * var(--u)); height: calc(58 * var(--u));
+    border-radius: 999px; background: var(--forest); color: #fff;
+    display: grid; place-items: center;
+    font: 500 calc(17.5 * var(--u))/1 Inter, sans-serif;
+    transition: background-color .2s, transform .2s;
+  }
+  .btn:hover { background: #0B5A39; transform: translateY(-1px); }
+  .n-zero {
+    left: calc(-105 * var(--u)); top: calc(36 * var(--u));
+    font-size: calc(30 * var(--u)); line-height: 1;
+    transform: rotate(24deg);
+  }
+  .zero-arrow {
+    position: absolute; z-index: 5;
+    left: calc(-110 * var(--u)); top: calc(-20 * var(--u));
+    width: calc(110 * var(--u)); height: calc(60 * var(--u));
+    overflow: visible; pointer-events: none;
+  }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 820px) {
+    html, body { height: auto; }
+    body { overflow-x: hidden; overflow-y: auto; }
+    .frame {
+      --u: 1px;
+      position: relative; left: auto; top: auto;
+      width: 100%; height: auto; min-height: 100svh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 0 0 48px;
+    }
+    .nav, .login, .n-seen, .doodles { display: none; }
+    .logo { left: 18px; top: 20px; --u: .92px; }
+    .signup { left: auto; right: 16px; top: 16px; width: 100px; height: 38px; }
+    .badge {
+      position: relative; left: auto; top: auto;
+      margin-top: 88px; width: auto; height: 34px; padding: 0 16px;
+      font-size: 14px;
+    }
+    h1 {
+      position: relative; top: auto;
+      margin-top: 18px; padding: 0 16px;
+      font-size: clamp(38px, 9.6vw, 56px); line-height: 1.04;
+    }
+    .sub {
+      position: relative; top: auto;
+      margin-top: 14px; padding: 0 24px; max-width: 520px;
+      font-size: 16px; line-height: 24px;
+    }
+    .sub br { display: none; }
+    .row { position: relative; top: auto; height: 250px; margin-top: 22px; flex: none; }
+    .cta { position: relative; left: auto; top: auto; margin: 22px 0 0 72px; flex: none; }
+  }
+</style>
+</head>
+<body>
+<main class="frame" id="frame">
+
+  <a class="logo" href="#" aria-label="Niantic Bay Sourdough home">
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <!-- round boule with a leaf score -->
+      <ellipse cx="14" cy="15" rx="12" ry="10.5" fill="#08482D"/>
+      <path d="M8.6 18.6C10.4 12.6 14.6 9.2 20.2 8.4c-.6 5.8-4.6 9.6-11.6 10.2Z" fill="#DAE7C7"/>
+      <path d="M9.6 17.6c2.6-2.7 5.4-4.9 8.8-6.9" fill="none" stroke="#08482D" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+    <span>Niantic Bay</span>
+  </a>
+
+  <nav class="nav" aria-label="Primary">
+    <a href="#">Menu</a>
+    <a href="#">Drops</a>
+    <a href="#">About</a>
+    <a href="#">Reviews</a>
+    <a href="#">Contact</a>
+  </nav>
+  <a class="pill login" href="#">Subscribe</a>
+  <a class="pill signup" href="#">Order now</a>
+
+  <p class="badge">Small-batch organic sourdough</p>
+
+  <h1><span class="l1">Organic Sourdough</span><span class="l2">Baked with Patience</span></h1>
+
+  <p class="sub">Hello! I'm Laura, and I bake sourdough bread with<br> wholesome organic ingredients, plus seasonal sweet<br> treats. Subscribe to hear about my next drop.</p>
+
+  <div class="row" id="row" role="region" aria-roledescription="carousel" aria-label="This week's bakes. Drag or use arrow keys to browse." tabindex="0"></div>
+  <ul class="sr-only" id="bake-list" aria-label="This week's bakes"></ul>
+
+  <!-- Doodles in frame units -->
+  <svg class="doodles" viewBox="0 0 1440 1080" preserveAspectRatio="none" aria-hidden="true">
+    <!-- "//" -->
+    <path class="stroke draw d-slash" pathLength="1" d="M270 414 C273 404 279 391 286 379"/>
+    <path class="stroke draw d-slash" pathLength="1" d="M287 418 C290 408 296 395 303 383"/>
+    <!-- curl: starts below the note, loops, lands on the cards -->
+    <path class="stroke draw d-seen" pathLength="1" d="M1268 424 C1292 440 1294 474 1262 480 C1238 485 1232 462 1250 456 C1270 450 1262 488 1222 516"/>
+    <path class="stroke draw d-seen-head" pathLength="1" d="M1236.9 514.2 L1222 516 L1228.8 502.6"/>
+  </svg>
+  <div class="note n-seen" aria-hidden="true">Fresh from<br>the oven</div>
+
+  <div class="cta">
+    <svg class="ring" viewBox="0 0 190 74" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0.75" y="0.75" width="188.5" height="72.5" rx="36.25" fill="none" stroke="#08482D" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <a class="btn" href="#">Order a Loaf</a>
+    <div class="note n-zero" aria-hidden="true">Order early!</div>
+    <svg class="zero-arrow" viewBox="-110 -20 110 60" aria-hidden="true">
+      <path class="stroke draw d-zero" pathLength="1" d="M-78 27 C-66 5 -40 -1 -14 9"/>
+      <path class="stroke draw d-zero-head" pathLength="1" d="M-21.9 0 L-14 9 L-25.9 10.5"/>
+    </svg>
+  </div>
+
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Bakes (edit names / descriptions here) ---------- */
+  // 6 photos + 4 looping videos (all 3:5). Videos sit between photos so motion is spread along the row.
+  const BAKES = [
+    { img: 'assets/cranberry-walnut.jpg', tag: 'Cranberry Walnut', name: 'Cranberry Walnut Sourdough',  desc: 'Dried cranberries and toasted walnuts folded through an organic sourdough boule.' },
+    { video: 'assets/rustic-white.mp4', img: 'assets/rustic-white-poster.webp', tag: 'Rustic White', name: 'Rustic White Sourdough', desc: 'The everyday classic: a crackly crust and a soft, tangy, open crumb.' },
+    { img: 'assets/almond-scones.jpg',    tag: 'Almond Scones',    name: 'Glazed Almond Scones',        desc: 'Tender sourdough scones finished with a vanilla glaze and sliced almonds.' },
+    { img: 'assets/everything-bagel.jpg', tag: 'Everything Bagel', name: 'Everything Bagel Sourdough',  desc: 'A crackly crust rolled in sesame, poppy seed, garlic and onion.' },
+    { video: 'assets/focaccia.mp4', img: 'assets/focaccia-poster.webp', tag: 'Focaccia', name: 'Sourdough Focaccia', desc: 'Olive-oil rich, dimpled and golden, with a crisp base and pillowy middle.' },
+    { img: 'assets/rosemary-garlic.jpg',  tag: 'Rosemary Garlic',  name: 'Rosemary Garlic Sourdough',   desc: 'Roasted garlic and fresh rosemary baked into an open, airy crumb.' },
+    { video: 'assets/maple-pecan-cinnamon-rolls.mp4', img: 'assets/maple-pecan-cinnamon-rolls-poster.webp', tag: 'Maple Pecan Rolls', name: 'Maple Pecan Cinnamon Rolls', desc: 'Soft sourdough cinnamon rolls with a maple glaze and toasted pecans.' },
+    { img: 'assets/sesame-seeded.jpg',    tag: 'Sesame Seeded',    name: 'Sesame Seeded Sourdough',     desc: 'Sesame-crusted with sunflower seeds inside for a nutty, toasty bite.' },
+    { img: 'assets/blueberry.jpg',        tag: 'Blueberry',        name: 'Blueberry Sourdough',         desc: 'Juicy blueberries swirled through a golden, lightly sweet loaf.' },
+    { video: 'assets/salted-chocolate-chip-cookies.mp4', img: 'assets/salted-chocolate-chip-cookies-poster.webp', tag: 'Salted Choc Chip', name: 'Salted Chocolate Chip Cookies', desc: 'Brown-butter sourdough cookies with dark chocolate and flaky salt.' },
+  ];
+
+  const root  = document.documentElement;
+  const frame = document.getElementById('frame');
+  const row   = document.getElementById('row');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phoneMQ = matchMedia('(max-width: 820px)');
+
+  /* ---------- Carousel constants (units) ---------- */
+  const COUNT = BAKES.length, PITCH = 196, LOOP = COUNT * PITCH;
+  const AUTO = reduce ? 0 : 50;              // u / s, right → left
+  const DECAY = 0.05;                         // velocity keeps 5% after one second
+  const IMG_AR = 600 / 1000;                  // photo aspect (w / h)
+  const RADIUS = 15;
+
+  /* ---------- Layout state ---------- */
+  let u = 1, W = 1440, C = 720, R = 706, CY = 687, OY = 480;
+
+  function layout() {
+    if (phoneMQ.matches) {
+      const bw = row.clientWidth || innerWidth;
+      u = Math.min(bw / 640, 250 / 390);     // 640-unit scale, capped so the tallest card fits the 250px band
+      W = bw / u; C = W / 2; R = C - 14;
+      OY = 0; CY = (250 / u) / 2 + 6;
+    } else {
+      u = frame.getBoundingClientRect().width / 1440;
+      W = 1440; C = 720; R = 706; OY = 480; CY = 687;
+    }
+    row.style.setProperty('--cu', u + 'px');
+  }
+
+  /* ---------- Build cards ---------- */
+  const list = document.getElementById('bake-list');
+  BAKES.forEach(b => {
+    const li = document.createElement('li');
+    li.textContent = b.name + ': ' + b.desc;
+    list.appendChild(li);
+  });
+
+  const cards = [];
+  for (let i = 0; i < COUNT; i++) {
+    const b = BAKES[i % BAKES.length];
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.setAttribute('aria-hidden', 'true');
+    let img;
+    if (b.video && !reduce) {
+      // Looping clip; its poster shows until the first frame is ready.
+      img = document.createElement('video');
+      img.muted = true; img.defaultMuted = true;
+      img.loop = true; img.playsInline = true; img.autoplay = true;
+      ['muted', 'playsinline', 'autoplay', 'loop', 'disablepictureinpicture', 'disableremoteplayback']
+        .forEach(a => img.setAttribute(a, ''));
+      img.preload = 'auto';
+      img.poster = b.img;
+      img.src = b.video;
+      const pre = new Image();
+      pre.onload = () => img.classList.add('on');
+      pre.src = b.img;
+      img.addEventListener('loadeddata', () => img.classList.add('on'), { once: true });
+    } else {
+      img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      img.draggable = false;
+      img.addEventListener('load', () => img.classList.add('on'), { once: true });
+      img.src = b.img;
+      if (img.complete && img.naturalWidth) img.classList.add('on');
+    }
+    img.className = 'shot';
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = b.tag;
+    el.append(img, tag);
+    row.appendChild(el);
+    cards.push({ el, img, tag, isVideo: img.tagName === 'VIDEO', phase: i * 1.7, shown: false });
+  }
+
+  // Only play clips while their card is on screen.
+  const setPlaying = (c, on) => {
+    if (!c.isVideo) return;
+    if (on) { const p = c.img.play(); if (p) p.catch(() => {}); }
+    else c.img.pause();
+  };
+
+  /* ---------- Geometry ---------- */
+  const f = n => Math.round(n * 10) / 10;
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  function roundedQuad(pts, r) {
+    const K = 0.5523;
+    let d = '';
+    for (let i = 0; i < 4; i++) {
+      const P = pts[i], A = pts[(i + 3) % 4], B = pts[(i + 1) % 4];
+      const ax = A[0] - P[0], ay = A[1] - P[1], la = Math.hypot(ax, ay) || 1;
+      const bx = B[0] - P[0], by = B[1] - P[1], lb = Math.hypot(bx, by) || 1;
+      const ra = Math.min(r, la / 2), rb = Math.min(r, lb / 2);
+      const x1 = P[0] + ax / la * ra, y1 = P[1] + ay / la * ra;
+      const x2 = P[0] + bx / lb * rb, y2 = P[1] + by / lb * rb;
+      d += (i ? 'L' : 'M') + f(x1) + ' ' + f(y1) +
+           'C' + f(x1 + (P[0] - x1) * K) + ' ' + f(y1 + (P[1] - y1) * K) + ' ' +
+                 f(x2 + (P[0] - x2) * K) + ' ' + f(y2 + (P[1] - y2) * K) + ' ' +
+                 f(x2) + ' ' + f(y2);
+    }
+    return d + 'Z';
+  }
+
+  let s = 0;            // scroll offset (units); grows → cards move left
+  let vel = 0;          // fling velocity on top of AUTO (u/s)
+
+  function render(time) {
+    for (let i = 0; i < COUNT; i++) {
+      const c = cards[i];
+      const t = mod(i * PITCH - s + LOOP / 2, LOOP) - LOOP / 2;
+      const x = C + t * (1 + 0.083 * (t / R) * (t / R));
+      const d = Math.abs(x - C) / R;
+      const w = 170 + 48 * d * d;
+      const xl = x - w / 2, xr = x + w / 2;
+      if (xr < -10 || xl > W + 10) {
+        if (c.shown) { c.el.style.visibility = 'hidden'; c.shown = false; setPlaying(c, false); }
+        continue;
+      }
+      if (!c.shown) { c.el.style.visibility = 'visible'; c.shown = true; setPlaying(c, true); }
+
+      const ql = Math.abs(xl - C) / R, qr = Math.abs(xr - C) / R;
+      const hl = 280 + 92 * Math.pow(ql, 2.6);
+      const hr = 280 + 92 * Math.pow(qr, 2.6);
+      const cy = CY - 12 * d * d;
+      const hMax = Math.max(hl, hr);
+      const top = cy - hMax / 2;
+
+      // px, relative to the card's bounding box
+      const bw = w * u, bh = hMax * u;
+      const tl = (cy - hl / 2 - top) * u, bl = (cy + hl / 2 - top) * u;
+      const tr = (cy - hr / 2 - top) * u, br = (cy + hr / 2 - top) * u;
+
+      const st = c.el.style;
+      st.width = f(bw) + 'px';
+      st.height = f(bh) + 'px';
+      st.transform = 'translate3d(' + f(xl * u) + 'px,' + f((top - OY) * u) + 'px,0)';
+      st.clipPath = "path('" + roundedQuad([[0, tl], [bw, tr], [bw, br], [0, bl]], RADIUS * u) + "')";
+
+      // Cover-fit the photo, with a slow "breathing" push-in so each card feels alive
+      const breathe = reduce ? 1 : 1.03 + 0.03 * Math.sin(time / 2600 + c.phase);
+      const ih = Math.max(bh, bw / IMG_AR) * breathe, iw = ih * IMG_AR;
+      c.img.style.transform = 'translate3d(' + f((bw - iw) / 2) + 'px,' + f((bh - ih) / 2) + 'px,0) scale(' + (ih / 1000).toFixed(5) + ')';
+
+      // Name tag at bottom-left, following the slanted bottom edge
+      const pad = 12 * u, th = 26 * u;
+      const k = Math.min(1, (pad + 20 * u) / bw);
+      const bottom = bl + (br - bl) * k;
+      c.tag.style.transform = 'translate3d(' + f(pad) + 'px,' + f(bottom - pad - th) + 'px,0)';
+    }
+  }
+
+  /* ---------- Clock (time-based, Web Animations) ---------- */
+  let clock = null;
+  try { clock = root.animate(null, { duration: 1e9 }); } catch (e) {}
+  const now = () => (clock && clock.currentTime != null ? +clock.currentTime : performance.now());
+
+  /* ---------- Drag / fling ---------- */
+  let dragging = false, lastX = 0, samples = [], pid = null;
+
+  row.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragging = true; pid = e.pointerId;
+    lastX = e.clientX; vel = 0;
+    samples = [{ t: performance.now(), x: e.clientX }];
+    try { row.setPointerCapture(pid); } catch (err) {}
+    row.classList.add('dragging');
+    if (e.pointerType === 'mouse') e.preventDefault();
+  });
+  row.addEventListener('pointermove', e => {
+    if (!dragging || e.pointerId !== pid) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    s -= dx / u;                              // 1:1 with the pointer
+    const t = performance.now();
+    samples.push({ t, x: e.clientX });
+    while (samples.length > 2 && t - samples[0].t > 100) samples.shift();
+  });
+  const endDrag = e => {
+    if (!dragging || (e && e.pointerId !== pid)) return;
+    dragging = false;
+    row.classList.remove('dragging');
+    const a = samples[0], b = samples[samples.length - 1];
+    const dt = (b.t - a.t) / 1000;
+    if (dt > 0 && performance.now() - b.t < 80) {
+      const fingerV = -((b.x - a.x) / u) / dt;          // ds/dt the finger was producing
+      vel = Math.max(-4000, Math.min(4000, fingerV)) - AUTO;
+    } else vel = -AUTO;                                  // released while still → resume from rest
+  };
+  row.addEventListener('pointerup', endDrag);
+  row.addEventListener('pointercancel', endDrag);
+  row.addEventListener('lostpointercapture', endDrag);
+
+  row.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { vel += 420; e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { vel -= 420; e.preventDefault(); }
+  });
+
+  /* ---------- Frame loop ---------- */
+  let last = now();
+  function tick() {
+    const n = now();
+    const dt = Math.min(0.1, Math.max(0, (n - last) / 1000));
+    last = n;
+    if (!dragging) {
+      s += (AUTO + vel) * dt;
+      vel *= Math.pow(DECAY, dt);
+      if (Math.abs(vel) < 0.5) vel = 0;
+    }
+    s = mod(s, LOOP);
+    render(n);
+    requestAnimationFrame(tick);
+  }
+
+  layout();
+  render(now());
+  requestAnimationFrame(tick);
+  const relayout = () => { layout(); render(now()); };
+  addEventListener('resize', relayout);
+  if (phoneMQ.addEventListener) phoneMQ.addEventListener('change', relayout); else phoneMQ.addListener(relayout);
+
+  /* ---------- Entrance ---------- */
+  function entrance() {
+    const k = phoneMQ.matches ? 0.8 : u;      // px per design unit for travel distances
+    const E = 'cubic-bezier(.2,.8,.2,1)';
+    const anim = (el, kf, delay, duration, easing = E) =>
+      el && el.animate(kf, { duration, delay, easing, fill: 'backwards' });
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // Nav drops in
+    [$('.logo'), ...$$('.nav a'), $('.login'), $('.signup')].forEach((el, i) =>
+      anim(el, [{ opacity: 0, transform: `translateY(${-20 * k}px)` }, { opacity: 1, transform: 'none' }], 40 + i * 55, 650));
+
+    // Badge pops
+    anim($('.badge'), [
+      { opacity: 0, transform: 'scale(.6)' },
+      { opacity: 1, transform: 'scale(1.06)', offset: .62 },
+      { opacity: 1, transform: 'scale(1)' }
+    ], 260, 700, 'cubic-bezier(.3,.7,.3,1)');
+
+    // Headline lines rise out of a blur
+    $$('h1 span').forEach((el, i) =>
+      anim(el, [
+        { opacity: 0, transform: `translateY(${40 * k}px)`, filter: 'blur(14px)' },
+        { opacity: 1, transform: 'none', filter: 'blur(0px)' }
+      ], 380 + i * 130, 950));
+
+    // Subline
+    anim($('.sub'), [
+      { opacity: 0, transform: `translateY(${18 * k}px)`, filter: 'blur(6px)' },
+      { opacity: 1, transform: 'none', filter: 'blur(0px)' }
+    ], 700, 850);
+
+    // Card row rises in
+    anim(row, [{ opacity: 0, transform: `translateY(${110 * k}px)` }, { opacity: 1, transform: 'none' }], 820, 1200, 'cubic-bezier(.16,1,.3,1)');
+
+    // Button scales in
+    anim($('.cta'), [
+      { opacity: 0, transform: 'scale(.72)' },
+      { opacity: 1, transform: 'scale(1.04)', offset: .65 },
+      { opacity: 1, transform: 'scale(1)' }
+    ], 1150, 750);
+
+    // Notes fade in
+    anim($('.n-seen'), [{ opacity: 0 }, { opacity: 1 }], 1450, 600, 'ease-out');
+    anim($('.n-zero'), [{ opacity: 0 }, { opacity: 1 }], 1550, 600, 'ease-out');
+
+    // Doodle strokes draw themselves
+    const draw = (sel, delay, dur) => $$(sel).forEach((p, i) => {
+      p.style.strokeDasharray = '1 2';
+      const a = p.animate([{ strokeDashoffset: 1.05 }, { strokeDashoffset: 0 }],
+        { duration: dur, delay: delay + i * 140, easing: 'cubic-bezier(.55,.1,.35,1)', fill: 'backwards' });
+      a.onfinish = () => { p.style.strokeDasharray = ''; };
+    });
+    draw('.d-slash', 1300, 420);
+    draw('.d-seen', 1700, 1100);
+    draw('.d-seen-head', 2780, 260);
+    draw('.d-zero', 1800, 520);
+    draw('.d-zero-head', 2300, 220);
+  }
+
+  let shown = false;
+  const reveal = () => {
+    if (shown) return; shown = true;
+    root.classList.remove('pre');
+    if (!reduce) entrance();
+  };
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontsReady, new Promise(r => setTimeout(r, 1200))]).then(() => { relayout(); reveal(); });
+})();
+</script>
+</body>
+</html>
