@@ -261,7 +261,14 @@
     margin-top: 10px; font: 600 32px/1.08 Fraunces, Georgia, serif;
     font-variation-settings: "opsz" 72, "SOFT" 50; letter-spacing: -0.01em; text-wrap: balance;
   }
-  .p-price { margin-top: 8px; font: 600 18px/1 Inter, sans-serif; color: var(--tone); }
+  /* price: bigger, in a bright white chip so it stands out on the tinted glass */
+  .p-price {
+    display: inline-block; margin-top: 12px; padding: 9px 17px 9px 16px; border-radius: 999px;
+    font: 700 24px/1 Inter, sans-serif; letter-spacing: -0.01em;
+    color: #2b1d12; color: color-mix(in oklab, var(--pbg) 18%, #22160c);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 20px rgba(60, 35, 15, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 1);
+  }
   .p-desc { margin-top: 14px; font: 400 15.5px/1.65 Inter, sans-serif; color: #43382d; }
   .p-desc:empty { display: none; }
   .p-note { margin-top: 14px; font: 500 13px/1.4 Inter, sans-serif; color: #6b5d4f; }
