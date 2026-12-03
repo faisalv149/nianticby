@@ -198,7 +198,67 @@
   .stage { transition: transform 0.8s var(--ease); }
   html.details-open .stage { transform: translateX(calc(-0.5 * (min(480px, 40vw) + 20px))); }
   .dots, .count, .foot, .arrow { transition: opacity 0.4s; }
-  html.details-open :is(.dots, .count, .foot, .arrow, .peek) { opacity: 0 !important; }
+  html.details-open :is(.dots, .count, .foot, .arrow, .peek, .dock) { opacity: 0 !important; pointer-events: none; }
+
+  /* ---------- Contact dock: iOS-style liquid glass ---------- */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dock {
+    --tile: calc(54 * var(--n));
+    position: absolute; right: calc(30 * var(--n)); top: 50%; translate: 0 -50%;
+    display: flex; flex-direction: column; gap: calc(10 * var(--n));
+    padding: calc(10 * var(--n)); border-radius: calc(32 * var(--n));
+    pointer-events: auto; text-shadow: none; isolation: isolate;
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.16));
+    -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.04);
+    backdrop-filter: blur(22px) saturate(1.8) brightness(1.04);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    box-shadow:
+      0 22px 50px rgba(60, 35, 15, 0.16),
+      0 2px 6px rgba(60, 35, 15, 0.08),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.3),
+      inset 0 0 24px rgba(255, 255, 255, 0.12);
+    transition: opacity 0.4s;
+  }
+  /* specular sheen across the top, like light catching the glass */
+  .dock::before {
+    content: ""; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none; z-index: -1;
+    background: radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%);
+  }
+  .ui .dock-btn {
+    position: relative; display: grid; place-items: center;
+    width: var(--tile); height: var(--tile); border-radius: calc(var(--tile) * 0.32);
+    color: #fff;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.1));
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow:
+      0 6px 14px rgba(60, 35, 15, 0.12),
+      inset 0 1px 1px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.2);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s;
+  }
+  .dock-btn svg {
+    width: 50%; height: 50%; fill: currentColor;
+    filter: drop-shadow(0 1px 1.5px rgba(50, 30, 12, 0.35)) drop-shadow(0 2px 6px rgba(50, 30, 12, 0.18));
+  }
+  .ui .dock-btn:hover { transform: scale(1.1); background: linear-gradient(160deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.18)); }
+  .ui .dock-btn:active { transform: scale(0.94); transition-duration: 0.12s; }
+  .ui .dock-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: calc(var(--tile) * 0.32); }
+  .dock-btn[aria-disabled="true"] { cursor: default; }
+  /* glass tooltip to the left of each button */
+  .dock-btn::after {
+    content: attr(data-tip); position: absolute; right: calc(100% + 16px); top: 50%;
+    translate: 6px -50%; opacity: 0; pointer-events: none; white-space: nowrap;
+    font: 600 13px/1 Inter, sans-serif; letter-spacing: 0.02em; color: #2b1d12;
+    padding: 8px 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
+    box-shadow: 0 8px 20px rgba(60, 35, 15, 0.14), inset 0 1px 0 #fff;
+    transition: opacity 0.2s, translate 0.25s;
+  }
+  .dock-btn:is(:hover, :focus-visible)::after { opacity: 1; translate: 0 -50%; }
 
   .panel {
     --pbg: #F4C7A8;
@@ -314,6 +374,11 @@
     .dot i { width: 7px; height: 7px; }
     .dot[aria-current="true"] i { width: 24px; }
     .peek { display: none; }
+    .dock {
+      --tile: 46px; flex-direction: row; gap: 8px; padding: 7px; border-radius: 26px;
+      right: auto; left: 50%; top: 98px; translate: -50% 0;
+    }
+    .dock-btn::after { display: none; }
     .foot { bottom: 14px; width: calc(100vw - 130px); }
     .label { font-size: 15px; white-space: normal; }
     .foot { gap: 11px; }
@@ -388,6 +453,22 @@
   <button class="arrow next rise" id="next" type="button" aria-label="Next bake">
     <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20 M16 6l8 8-8 8"/></svg>
   </button>
+
+  <!-- Contact dock (iOS glass). Links are set from CONTACT in the script. -->
+  <nav class="dock rise" id="dock" aria-label="Contact">
+    <a class="dock-btn" id="dock-phone" data-tip="Call">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+      <span class="sr">Call</span>
+    </a>
+    <a class="dock-btn" id="dock-message" data-tip="Message">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c-5.5 0-10 3.6-10 8 0 2.4 1.3 4.6 3.4 6.1-.2 1.4-.9 2.6-1.9 3.5 2 .1 3.9-.6 5.4-1.8 1 .3 2 .4 3.1.4 5.5 0 10-3.6 10-8.2s-4.5-8-10-8z"/></svg>
+      <span class="sr">Message</span>
+    </a>
+    <a class="dock-btn" id="dock-map" data-tip="Directions" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/></svg>
+      <span class="sr">Directions</span>
+    </a>
+  </nav>
 </div>
 
 <dialog class="panel" id="panel" aria-labelledby="p-name">
@@ -425,6 +506,15 @@
   'use strict';
 
   const ORDER_URL = 'https://www.hotplate.com/nianticbaysourdough/2192798f-f786-430f-be27-4a9d75c94595';
+  // Contact dock. Fill these in; an empty value leaves that button inactive.
+  //   phone:   digits with country code, e.g. '+18605551234'  -> opens the dialer
+  //   message: same number for a text, e.g. '+18605551234'   -> opens Messages
+  //   map:     a full Google/Apple Maps link                  -> opens directions in a new tab
+  const CONTACT = {
+    phone: '+18602350083',
+    message: '+18602350083',
+    map: 'https://www.google.com/maps/place/2+Oak+St,+Niantic,+CT+06357,+USA/@41.3429406,-72.1872727,17z/data=!3m1!4b1!4m6!3m5!1s0x89e61055c3bf4cc7:0x3d99bf244e6fcafe!8m2!3d41.3429406!4d-72.1872727!16s%2Fg%2F11cs6mgsfb',
+  };
 
   /* One slide per bake. `slug` names the cut-outs in assets/v2 (made by tools/cut_sheets.py);
      until those exist, the slide falls back to `photo`. */
@@ -517,6 +607,19 @@
   const slides = [];
 
   document.getElementById('order').href = ORDER_URL;
+
+  // contact dock links
+  const tel = (n) => n.replace(/[^\d+]/g, '');
+  const dockLinks = {
+    'dock-phone': CONTACT.phone && 'tel:' + tel(CONTACT.phone),
+    'dock-message': CONTACT.message && 'sms:' + tel(CONTACT.message),
+    'dock-map': CONTACT.map,
+  };
+  for (const [id, href] of Object.entries(dockLinks)) {
+    const a = document.getElementById(id);
+    if (href) a.href = href;
+    else { a.setAttribute('role', 'link'); a.setAttribute('aria-disabled', 'true'); a.tabIndex = 0; }
+  }
   document.getElementById('count-all').textContent = pad(N);
 
   /* ---------- Scale ---------- */
