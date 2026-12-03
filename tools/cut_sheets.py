@@ -145,7 +145,7 @@ def find_objects(im: Image.Image):
     small = im.getchannel("A").resize((S, round(H / k)), Image.BILINEAR)
     sw, sh = small.size
     # dilate so a loose cluster (e.g. 4 cranberries) counts as one object
-    mask = small.point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(5))
+    mask = small.point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(9))
     px = mask.tobytes()
     label = [0] * (sw * sh)
     comps = []
