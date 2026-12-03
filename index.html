@@ -202,9 +202,56 @@
     box-shadow: 0 30px 80px -20px rgba(18, 32, 54, .45);
   }
   .sheet::backdrop { background: rgba(20, 28, 42, .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  .sheet-in { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); }
-  .sheet-media { position: relative; aspect-ratio: 3 / 5; max-height: calc(100dvh - 32px); background: var(--crumb); }
-  .sheet-media img, .sheet-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sheet-in { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
+  .sheet-media { position: relative; aspect-ratio: 4 / 5; max-height: calc(100dvh - 32px); background: var(--crumb); overflow: hidden; }
+  /* Swipeable gallery: one slide per photo/video, snapping */
+  .sheet-track {
+    position: absolute; inset: 0;
+    display: flex; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .sheet-track::-webkit-scrollbar { display: none; }
+  .sheet-track > * {
+    flex: 0 0 100%; width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    scroll-snap-align: start; scroll-snap-stop: always;
+    background: var(--crumb);
+    -webkit-user-drag: none; user-select: none;
+  }
+  .sheet-nav {
+    position: absolute; top: 50%; translate: 0 -50%;
+    width: 42px; height: 42px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255, 255, 255, .86); color: var(--ink);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px -8px rgba(18, 32, 54, .45);
+    display: grid; place-items: center;
+    transition: opacity .2s, transform .2s;
+  }
+  .sheet-nav:hover:not(:disabled) { transform: scale(1.06); }
+  .sheet-nav:disabled { opacity: 0; pointer-events: none; }
+  .sheet-nav svg { width: 16px; height: 16px; }
+  .sheet-nav.prev { left: 14px; }
+  .sheet-nav.next { right: 14px; }
+  .sheet-nav[hidden], .sheet-dots[hidden], .sheet-count[hidden] { display: none; }
+  .sheet-dots {
+    position: absolute; left: 0; right: 0; bottom: 16px;
+    display: flex; justify-content: center; gap: 6px;
+  }
+  .sheet-dots button {
+    width: 7px; height: 7px; padding: 0; border: none; border-radius: 999px; cursor: pointer;
+    background: rgba(255, 255, 255, .6);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+    transition: width .25s, background-color .25s;
+  }
+  .sheet-dots button[aria-current="true"] { width: 22px; background: #fff; }
+  .sheet-count {
+    position: absolute; top: 14px; left: 14px;
+    padding: 6px 10px; border-radius: 999px;
+    background: rgba(20, 28, 42, .55); color: #fff;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    font: 500 12.5px/1 Inter, sans-serif; letter-spacing: .02em;
+  }
   .sheet-body { position: relative; padding: 56px 48px 44px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
   .sheet-eyebrow {
     align-self: flex-start;
@@ -336,7 +383,17 @@
 
 <dialog class="sheet" id="bake" aria-labelledby="bake-name">
   <div class="sheet-in">
-    <div class="sheet-media" id="bake-media"></div>
+    <div class="sheet-media">
+      <div class="sheet-track" id="bake-media" aria-label="Photos"></div>
+      <span class="sheet-count" id="bake-count" hidden></span>
+      <button class="sheet-nav prev" type="button" aria-label="Previous photo" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="sheet-nav next" type="button" aria-label="Next photo" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="sheet-dots" id="bake-dots" hidden></div>
+    </div>
     <div class="sheet-body">
       <button class="sheet-close" type="button" data-close aria-label="Close">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -364,26 +421,27 @@
   /* ---------- Bakes: names, prices and descriptions from the Niantic Bay Hotplate menu ---------- */
   // 6 photos + 4 looping videos (all 3:5). Videos sit between photos so motion is spread along the row.
   // `tag` is the short label on the card; `desc` is empty where Hotplate has no description.
+  // `gallery` lists that item's Hotplate photo ids; the popup shows our photo/video first, then these.
   const BAKES = [
-    { img: 'assets/cranberry-walnut.jpg', tag: 'Cranberry Orange', name: 'Cranberry Orange and Walnut', price: '$14.00',
+    { img: 'assets/cranberry-walnut.jpg', tag: 'Cranberry Orange', gallery: ['4e666995-9e81-4030-bea9-dbdaa3feaaea', '4f73bbaa-c153-4d9a-9b19-775b3a4ac750'], name: 'Cranberry Orange and Walnut', price: '$14.00',
       desc: 'Organic flours mixed with just the right amount of cranberry orange and walnuts to make this sourdough perfectly blended and perfectly delicious' },
-    { video: 'assets/rustic-white.mp4', img: 'assets/rustic-white-poster.webp', tag: 'Rustic White', name: 'Rustic White', price: '$12.00',
+    { video: 'assets/rustic-white.mp4', img: 'assets/rustic-white-poster.webp', tag: 'Rustic White', gallery: ['e44ee783-6e4d-423f-ab90-f64368afb2b7', 'c609c967-a613-494e-b675-01e08458588a'], name: 'Rustic White', price: '$12.00',
       desc: 'Organic White Flour, organic sourdough starter, filtered water and sea salt makes a traditional white sourdough that has the perfect tang!' },
-    { img: 'assets/almond-scones.jpg', tag: 'Scones', name: 'Scone Varieties', price: '$14.00',
+    { img: 'assets/almond-scones.jpg', tag: 'Scones', gallery: ['1ab05b8f-7e1f-4e60-a465-266f6c7a91cf', '53e8481f-6dd6-4f8f-a235-26d1a106fdb3', 'ffb39dd8-d0af-4e57-9675-a0d237bfd4dc', '7be22001-c3fe-41cf-bab5-83f43f793b27'], name: 'Scone Varieties', price: '$14.00',
       desc: "Our sourdough scones are tender, buttery and lightly tangy with a perfectly crisp golden edge. Each batch is offered in rotating seasonal and classic flavors. If you don't see your favorite, just ask. Package of four" },
-    { img: 'assets/everything-bagel.jpg', tag: 'Everything Bagel', name: 'Sandwich loaf, Everything but the bagel', price: '$13.00',
+    { img: 'assets/everything-bagel.jpg', tag: 'Everything Bagel', gallery: ['518f0a55-801b-445d-b90f-22dd5197f73e', 'fb8e4db1-6a20-4027-bec9-81d041c73f5e'], name: 'Sandwich loaf, Everything but the bagel', price: '$13.00',
       desc: 'Organic White Sourdough Bread dredged in organic everything bagel seasoning for a flavorful crispy topping' },
-    { video: 'assets/focaccia.mp4', img: 'assets/focaccia-poster.webp', tag: 'Focaccia', name: 'Focaccia Varieties', price: '$17.00',
+    { video: 'assets/focaccia.mp4', img: 'assets/focaccia-poster.webp', tag: 'Focaccia', gallery: ['e640a9e7-57d7-4ff0-bda7-34ee49e364bc', '366508b8-af36-4973-86ae-0d028a525fed', '9dfd9ecd-1e8d-4603-93ca-76faa2625f2a'], name: 'Focaccia Varieties', price: '$17.00',
       desc: 'Our sourdough focaccia is fermented for a deep flavor and a light, airy texture. Finished with olive oil and your choice of savory or sweet flavors. Perfect for sharing, dipping or on its own.' },
-    { img: 'assets/rosemary-garlic.jpg', tag: 'Garlic Rosemary', name: 'Garlic Rosemary', price: '$14.00',
+    { img: 'assets/rosemary-garlic.jpg', tag: 'Garlic Rosemary', gallery: ['77519605-02d7-49c3-ac64-76a1404e9e10'], name: 'Garlic Rosemary', price: '$14.00',
       desc: 'Loaded with roasted organic garlic and organic rosemary, perfect addition to any warm meal' },
-    { video: 'assets/maple-pecan-cinnamon-rolls.mp4', img: 'assets/maple-pecan-cinnamon-rolls-poster.webp', tag: 'Maple Pecan Rolls', name: 'Maple Pecan Cinnamon rolls', price: '$15.00',
+    { video: 'assets/maple-pecan-cinnamon-rolls.mp4', img: 'assets/maple-pecan-cinnamon-rolls-poster.webp', tag: 'Maple Pecan Rolls', gallery: ['750143e1-3a68-4b28-97ca-eefa0c35c735'], name: 'Maple Pecan Cinnamon rolls', price: '$15.00',
       desc: 'Each roll is gooey, comforting and irresistibly aromatic. These are a true indulgence. Naturally leavened with sourdough starter, they have a tender, fluffy texture with a subtle tang. Package of 4' },
-    { img: 'assets/sesame-seeded.jpg', tag: 'Sunflower & Sesame', name: 'Sunflower and sesame', price: '$14.00',
+    { img: 'assets/sesame-seeded.jpg', tag: 'Sunflower & Sesame', gallery: ['e6df6795-15c1-4a93-b07f-88ae118b00fb'], name: 'Sunflower and sesame', price: '$14.00',
       desc: 'A hearty, whole grain bread with toasted organic sunflowers seeds and sesame seeds. Crispy with a nutty crunch, this loaf is perfect for sandwiches, toast, or enjoying warm with butter' },
-    { img: 'assets/blueberry.jpg', tag: 'Blueberry Lemon', name: 'Blueberry Lemon Boule', price: '$14.00',
+    { img: 'assets/blueberry.jpg', tag: 'Blueberry Lemon', gallery: ['9cd8b511-106f-47c0-9564-8f2903632817', 'e1c10bd2-27b2-472a-8b07-b1eb63d2f751'], name: 'Blueberry Lemon Boule', price: '$14.00',
       desc: '' },
-    { video: 'assets/salted-chocolate-chip-cookies.mp4', img: 'assets/salted-chocolate-chip-cookies-poster.webp', tag: 'Salted Choc Chip', name: 'Signature Salted Chocolate Chip Cookies', price: '$15.00',
+    { video: 'assets/salted-chocolate-chip-cookies.mp4', img: 'assets/salted-chocolate-chip-cookies-poster.webp', tag: 'Salted Choc Chip', gallery: ['6d1dc852-5970-4683-abb5-7e6257e1d103'], name: 'Signature Salted Chocolate Chip Cookies', price: '$15.00',
       desc: 'These are the ultimate decadent chocolate chip cookie with a touch of tang and sea salt. 2 oz each cookie' },
   ];
 
@@ -640,7 +698,75 @@
   /* ---------- Product popup ---------- */
   const dlg = document.getElementById('bake');
   const dlgMedia = document.getElementById('bake-media');
+  const dlgDots = document.getElementById('bake-dots');
+  const dlgCount = document.getElementById('bake-count');
+  const navPrev = dlg.querySelector('.sheet-nav.prev');
+  const navNext = dlg.querySelector('.sheet-nav.next');
   let modalOpen = false;
+
+  // Hotplate's own photos, served from its image CDN as 4:5 crops in modern formats
+  const HOTPLATE_IMG = id => `https://2g5xmdu6hp.ucarecd.net/${id}/-/scale_crop/1000x1250/center/-/format/auto/-/quality/smart/`;
+
+  /* Gallery: swipe / arrows / dots / arrow keys */
+  let slideCount = 1;
+  const slideIndex = () => Math.round(dlgMedia.scrollLeft / Math.max(1, dlgMedia.clientWidth));
+  function goSlide(i) {
+    i = Math.max(0, Math.min(slideCount - 1, i));
+    dlgMedia.scrollTo({ left: i * dlgMedia.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function syncSlides() {
+    const i = slideIndex();
+    [...dlgDots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+    dlgCount.textContent = (i + 1) + ' / ' + slideCount;
+    navPrev.disabled = i === 0;
+    navNext.disabled = i === slideCount - 1;
+    // only the visible slide's video plays
+    [...dlgMedia.children].forEach((el, k) => {
+      if (el.tagName !== 'VIDEO') return;
+      if (k === i) { const p = el.play(); if (p) p.catch(() => {}); } else el.pause();
+    });
+  }
+  function buildSlides(n) {
+    slideCount = n;
+    const multi = n > 1;
+    dlgDots.replaceChildren(...Array.from({ length: n }, (_, k) => {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.setAttribute('aria-label', 'Show photo ' + (k + 1) + ' of ' + n);
+      d.addEventListener('click', () => goSlide(k));
+      return d;
+    }));
+    dlgDots.hidden = navPrev.hidden = navNext.hidden = dlgCount.hidden = !multi;
+    dlgMedia.scrollTo({ left: 0, behavior: 'instant' });
+    syncSlides();
+  }
+  let scrollRaf = 0;
+  dlgMedia.addEventListener('scroll', () => { cancelAnimationFrame(scrollRaf); scrollRaf = requestAnimationFrame(syncSlides); }, { passive: true });
+  navPrev.addEventListener('click', () => goSlide(slideIndex() - 1));
+  navNext.addEventListener('click', () => goSlide(slideIndex() + 1));
+  dlg.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft')  { goSlide(slideIndex() - 1); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { goSlide(slideIndex() + 1); e.preventDefault(); }
+  });
+  // mouse users can drag the gallery too (touch already swipes natively)
+  let gDrag = null;
+  dlgMedia.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || slideCount < 2) return;
+    gDrag = { x: e.clientX, left: dlgMedia.scrollLeft, start: slideIndex() };
+    dlgMedia.style.scrollSnapType = 'none';
+    dlgMedia.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  dlgMedia.addEventListener('pointermove', e => { if (gDrag) dlgMedia.scrollLeft = gDrag.left - (e.clientX - gDrag.x); });
+  const endGDrag = e => {
+    if (!gDrag) return;
+    const dx = e.clientX - gDrag.x, start = gDrag.start;
+    gDrag = null;
+    dlgMedia.style.scrollSnapType = '';
+    goSlide(Math.abs(dx) > 40 ? start + (dx < 0 ? 1 : -1) : start);
+  };
+  dlgMedia.addEventListener('pointerup', endGDrag);
+  dlgMedia.addEventListener('pointercancel', endGDrag);
 
   function openBake(i) {
     const b = BAKES[i % BAKES.length];
@@ -658,10 +784,20 @@
       m = document.createElement('img');
       m.src = b.img; m.alt = b.name;
     }
-    dlgMedia.replaceChildren(m);
+    m.draggable = false;
+    const extra = (b.gallery || []).map((id, k) => {
+      const im = document.createElement('img');
+      im.src = HOTPLATE_IMG(id);
+      im.alt = b.name + ', photo ' + (k + 2);
+      im.decoding = 'async';
+      im.draggable = false;
+      return im;
+    });
+    dlgMedia.replaceChildren(m, ...extra);
     modalOpen = true;
     root.classList.add('modal-open');
     dlg.showModal();
+    buildSlides(1 + extra.length);
     if (!reduce) {
       dlg.animate([{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }],
         { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
