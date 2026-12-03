@@ -74,7 +74,7 @@
   /* ---------- Copy ---------- */
   .badge {
     position: absolute; z-index: 3;
-    left: calc(575 * var(--u)); top: calc(115 * var(--u));
+    left: calc(575 * var(--u)); top: calc(104 * var(--u));
     width: calc(292 * var(--u)); height: calc(37 * var(--u));
     border-radius: 999px; background: var(--wheat); color: var(--accent);
     display: grid; place-items: center;
@@ -83,7 +83,7 @@
   }
   h1 {
     position: absolute; z-index: 3; left: 0; right: 0;
-    top: calc(176 * var(--u));
+    top: calc(156 * var(--u));
     text-align: center;
     font: 700 calc(88 * var(--u))/calc(92 * var(--u)) "Inter Tight", Inter, sans-serif;
     color: var(--ink);
@@ -93,7 +93,7 @@
   h1 .l2 { letter-spacing: -0.022em; }
   .sub {
     position: absolute; z-index: 3; left: 0; right: 0;
-    top: calc(394 * var(--u));
+    top: calc(268 * var(--u));
     text-align: center;
     font: 400 calc(20.8 * var(--u))/calc(32 * var(--u)) Inter, sans-serif;
     color: var(--sub);
@@ -108,7 +108,7 @@
     white-space: nowrap;
     pointer-events: none;
   }
-  .n-seen { left: calc(1212 * var(--u)); top: calc(310 * var(--u)); transform: rotate(16deg); }
+  .n-seen { left: calc(1212 * var(--u)); top: calc(205 * var(--u)); transform: rotate(16deg); }
   .doodles {
     position: absolute; inset: 0; z-index: 5;
     width: 100%; height: 100%;
@@ -119,8 +119,8 @@
   /* ---------- Card row ---------- */
   .row {
     position: absolute; z-index: 1; left: 0;
-    top: calc(480 * var(--u));
-    width: 100%; height: calc(410 * var(--u));
+    top: calc(350 * var(--u));
+    width: 100%; height: calc(500 * var(--u));
     cursor: grab;
     touch-action: pan-y;
     user-select: none; -webkit-user-select: none;
@@ -163,7 +163,7 @@
   /* ---------- CTA ---------- */
   .cta {
     position: absolute; z-index: 4;
-    left: calc(626 * var(--u)); top: calc(901 * var(--u));
+    left: calc(626 * var(--u)); top: calc(912 * var(--u));
     width: calc(190 * var(--u)); height: calc(74 * var(--u));
   }
   .ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--accent); }
@@ -268,7 +268,7 @@
     h1 {
       position: relative; top: auto;
       margin-top: 18px; padding: 0 16px;
-      font-size: clamp(38px, 9.6vw, 56px); line-height: 1.04;
+      font-size: clamp(34px, 9vw, 56px); line-height: 1.04;
     }
     .sub {
       position: relative; top: auto;
@@ -276,8 +276,8 @@
       font-size: 16px; line-height: 24px;
     }
     .sub br { display: none; }
-    .row { position: relative; top: auto; height: 250px; margin-top: 22px; flex: none; }
-    .cta { position: relative; left: auto; top: auto; margin: 22px 0 0 72px; flex: none; }
+    .row { position: relative; top: auto; height: 290px; margin-top: 20px; flex: none; }
+    .cta { position: relative; left: auto; top: auto; margin: 34px 0 0 72px; flex: none; }
   }
 </style>
 </head>
@@ -300,9 +300,9 @@
 
   <p class="badge">Small-batch organic sourdough</p>
 
-  <h1><span class="l1">Organic Sourdough</span><span class="l2">Baked with Patience</span></h1>
+  <h1><span class="l1">Baked with Patience</span></h1>
 
-  <p class="sub">Hello! I'm Laura, and I bake sourdough bread with<br> wholesome organic ingredients, plus seasonal sweet<br> treats. Tap any bake below to see what's inside.</p>
+  <p class="sub">Hello! I'm Laura. I bake organic sourdough and seasonal sweet treats.<br> Tap any bake below to see what's inside.</p>
 
   <div class="row" id="row" role="region" aria-roledescription="carousel" aria-label="This week's bakes. Drag or use arrow keys to browse." tabindex="0"></div>
   <ul class="sr-only" id="bake-list" aria-label="This week's bakes"></ul>
@@ -310,11 +310,11 @@
   <!-- Doodles in frame units -->
   <svg class="doodles" viewBox="0 0 1440 1080" preserveAspectRatio="none" aria-hidden="true">
     <!-- "//" -->
-    <path class="stroke draw d-slash" pathLength="1" d="M270 414 C273 404 279 391 286 379"/>
-    <path class="stroke draw d-slash" pathLength="1" d="M287 418 C290 408 296 395 303 383"/>
+    <path class="stroke draw d-slash" pathLength="1" d="M262 254 C265 244 271 231 278 219"/>
+    <path class="stroke draw d-slash" pathLength="1" d="M279 258 C282 248 288 235 295 223"/>
     <!-- curl: starts below the note, loops, lands on the cards -->
-    <path class="stroke draw d-seen" pathLength="1" d="M1268 424 C1292 440 1294 474 1262 480 C1238 485 1232 462 1250 456 C1270 450 1262 488 1222 516"/>
-    <path class="stroke draw d-seen-head" pathLength="1" d="M1236.9 514.2 L1222 516 L1228.8 502.6"/>
+    <path class="stroke draw d-seen" pathLength="1" d="M1268 319 C1292 335 1294 369 1262 375 C1238 380 1232 357 1250 351 C1270 345 1262 383 1222 411"/>
+    <path class="stroke draw d-seen-head" pathLength="1" d="M1236.9 409.2 L1222 411 L1228.8 397.6"/>
   </svg>
   <div class="note n-seen" aria-hidden="true">Fresh from<br>the oven</div>
 
@@ -385,8 +385,8 @@
   /* ---------- Carousel constants (units) ---------- */
   /* Convex "outside of a cylinder" curve: the centre card is biggest,
      cards shrink and lean away towards the edges. */
-  const CARD_W = 230, CARD_W_DROP = 70;       // width = 230 − 70·d²  (230 centre → 160 at the edges)
-  const CARD_H = 380, CARD_H_DROP = 120;      // edge height = 380 − 120·q^1.6  (380 centre → 260 at the edges)
+  const CARD_W = 266, CARD_W_DROP = 81;       // width = 266 − 81·d²  (266 centre → 185 at the edges)
+  const CARD_H = 440, CARD_H_DROP = 140;      // edge height = 440 − 140·q^1.6  (440 centre → 300 at the edges)
   const GAP = 26;
   const COUNT = BAKES.length, PITCH = CARD_W + GAP, LOOP = COUNT * PITCH;
   const AUTO = reduce ? 0 : 50;              // u / s, right → left
@@ -397,7 +397,7 @@
   const heightAt = q => CARD_H - CARD_H_DROP * Math.pow(Math.min(q, 1.15), 1.6);
 
   /* ---------- Layout state ---------- */
-  let u = 1, W = 1440, C = 720, R = 706, CY = 692, OY = 480;
+  let u = 1, W = 1440, C = 720, R = 706, CY = 600, OY = 350;
 
   /* As cards shrink they are drawn closer together so the gap stays ~26u everywhere:
      integrate dx/dt = (width(x) + GAP) / PITCH once per layout into a lookup table. */
@@ -423,12 +423,12 @@
   function layout() {
     if (phoneMQ.matches) {
       const bw = row.clientWidth || innerWidth;
-      u = Math.min(bw / 640, 250 / 390);     // 640-unit scale, capped so the tallest (centre) card fits the 250px band
+      u = Math.min(bw / 640, 290 / 450);     // 640-unit scale, capped so the tallest (centre) card fits the 290px band
       W = bw / u; C = W / 2; R = C - 14;
-      OY = 0; CY = (250 / u) / 2;
+      OY = 0; CY = (290 / u) / 2;
     } else {
       u = frame.getBoundingClientRect().width / 1440;
-      W = 1440; C = 720; R = 706; OY = 480; CY = 692;
+      W = 1440; C = 720; R = 706; OY = 350; CY = 600;
     }
     buildMap();
     row.style.setProperty('--cu', u + 'px');
