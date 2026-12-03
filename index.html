@@ -149,22 +149,25 @@
 
   .foot {
     position: absolute; left: 50%; bottom: calc(30 * var(--n)); transform: translateX(-50%);
-    display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--n));
+    display: flex; flex-direction: column; align-items: center; gap: calc(16 * var(--n));
   }
   .label { font: 500 calc(17 * var(--n))/1.25 Inter, sans-serif; white-space: nowrap; text-align: center; }
   .label .price { font-weight: 600; }
-  .order {
-    font: 600 calc(21 * var(--n))/1 Inter, sans-serif; letter-spacing: 0.2em;
-    padding: calc(10 * var(--n)) calc(16 * var(--n));
+  /* Details + and Order now: two pills of the same size; Details is the filled (highlighted) one */
+  .ui :is(.more, .order) {
+    font: 600 calc(15 * var(--n))/1 Inter, sans-serif; letter-spacing: 0.2em;
+    padding: calc(14 * var(--n)) calc(24 * var(--n)) calc(14 * var(--n)) calc(27 * var(--n)); /* extra left offsets the trailing letter-spacing */
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
   }
-  .order:hover, .more:hover { opacity: 0.85; }
-  .order, .more { white-space: nowrap; }
-  .actions { display: flex; align-items: center; gap: calc(10 * var(--n)); }
+  .ui .order {
+    background: rgba(255, 255, 255, 0.08);
+    transition: background 0.25s, transform 0.25s;
+  }
+  .ui .order:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-1px); }
+  .actions { display: flex; align-items: center; gap: calc(12 * var(--n)); }
   /* Details: a bright frosted pill, text in a dark shade of the current bake's colour */
   .ui .more {
-    font: 600 calc(21 * var(--n))/1 Inter, sans-serif; letter-spacing: 0.2em;
-    padding: calc(13 * var(--n)) calc(22 * var(--n)) calc(13 * var(--n)) calc(26 * var(--n));
-    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.9);
     color: #4a3624; color: color-mix(in oklab, var(--cur, #E8D3B0) 30%, #2b1d12);
     text-shadow: none;
     background: linear-gradient(150deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.72));
@@ -177,6 +180,17 @@
     opacity: 1; transform: translateY(-1px);
     background: #fff;
     box-shadow: 0 14px 34px rgba(80, 50, 20, 0.26), inset 0 1px 0 #fff;
+  }
+  /* a soft ring that pulses out every few seconds to draw the eye */
+  .ui .more { position: relative; }
+  .ui .more::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+    animation: more-ping 3.2s cubic-bezier(0.2, 0.7, 0.3, 1) 1.5s infinite;
+  }
+  @keyframes more-ping {
+    0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75); }
+    45%, 100% { box-shadow: 0 0 0 calc(12 * var(--n)) rgba(255, 255, 255, 0); }
   }
   .actions .sep { display: none; }
 
@@ -295,9 +309,9 @@
     .peek { display: none; }
     .foot { bottom: 14px; width: calc(100vw - 130px); }
     .label { font-size: 13px; white-space: normal; }
-    .order, .more { font-size: 13px; padding: 9px 9px; letter-spacing: 0.13em; }
-    .ui .more { font-size: 13px; letter-spacing: 0.13em; padding: 10px 14px 10px 16px; }
-    .actions { gap: 4px; }
+    .foot { gap: 11px; }
+    .ui :is(.more, .order) { font-size: 12px; letter-spacing: 0.12em; padding: 11px 13px 11px 14.5px; }
+    .actions { gap: 8px; }
     .actions .sep { height: 14px; }
     html.details-open .stage { transform: none; }
     .panel {
@@ -318,6 +332,7 @@
   @media (prefers-reduced-motion: reduce) {
     .pc img { animation: none; }
     .dot i, .peek, .stage, .hero img { transition: none; }
+    .ui .more::after { animation: none; }
   }
 </style>
 </head>
