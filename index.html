@@ -214,6 +214,8 @@
   }
   .sheet h2 { font: 700 clamp(30px, 3.4vw, 42px)/1.04 "Inter Tight", Inter, sans-serif; letter-spacing: -0.03em; }
   .sheet-desc { font: 400 17px/1.6 Inter, sans-serif; color: var(--sub); max-width: 40ch; }
+  .sheet-desc:empty { display: none; }
+  .sheet-price { font: 600 22px/1 "Inter Tight", Inter, sans-serif; color: var(--note); letter-spacing: -0.01em; margin-top: -4px; }
   .sheet-note { font: 600 26px/1 Caveat, cursive; color: var(--note); transform: rotate(-3deg); transform-origin: left center; margin-top: 2px; }
   .sheet-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
   .sheet-btn {
@@ -341,6 +343,7 @@
       </button>
       <span class="sheet-eyebrow">Niantic Bay Sourdough</span>
       <h2 id="bake-name"></h2>
+      <p class="sheet-price" id="bake-price"></p>
       <p class="sheet-desc" id="bake-desc"></p>
       <p class="sheet-note" aria-hidden="true">baked fresh for each drop ✿</p>
       <div class="sheet-actions">
@@ -358,19 +361,30 @@
 (() => {
   'use strict';
 
-  /* ---------- Bakes (edit names / descriptions here) ---------- */
+  /* ---------- Bakes: names, prices and descriptions from the Niantic Bay Hotplate menu ---------- */
   // 6 photos + 4 looping videos (all 3:5). Videos sit between photos so motion is spread along the row.
+  // `tag` is the short label on the card; `desc` is empty where Hotplate has no description.
   const BAKES = [
-    { img: 'assets/cranberry-walnut.jpg', tag: 'Cranberry Walnut', name: 'Cranberry Walnut Sourdough',  desc: 'Dried cranberries and toasted walnuts folded through an organic sourdough boule.' },
-    { video: 'assets/rustic-white.mp4', img: 'assets/rustic-white-poster.webp', tag: 'Rustic White', name: 'Rustic White Sourdough', desc: 'The everyday classic: a crackly crust and a soft, tangy, open crumb.' },
-    { img: 'assets/almond-scones.jpg',    tag: 'Almond Scones',    name: 'Glazed Almond Scones',        desc: 'Tender sourdough scones finished with a vanilla glaze and sliced almonds.' },
-    { img: 'assets/everything-bagel.jpg', tag: 'Everything Bagel', name: 'Everything Bagel Sourdough',  desc: 'A crackly crust rolled in sesame, poppy seed, garlic and onion.' },
-    { video: 'assets/focaccia.mp4', img: 'assets/focaccia-poster.webp', tag: 'Focaccia', name: 'Sourdough Focaccia', desc: 'Olive-oil rich, dimpled and golden, with a crisp base and pillowy middle.' },
-    { img: 'assets/rosemary-garlic.jpg',  tag: 'Rosemary Garlic',  name: 'Rosemary Garlic Sourdough',   desc: 'Roasted garlic and fresh rosemary baked into an open, airy crumb.' },
-    { video: 'assets/maple-pecan-cinnamon-rolls.mp4', img: 'assets/maple-pecan-cinnamon-rolls-poster.webp', tag: 'Maple Pecan Rolls', name: 'Maple Pecan Cinnamon Rolls', desc: 'Soft sourdough cinnamon rolls with a maple glaze and toasted pecans.' },
-    { img: 'assets/sesame-seeded.jpg',    tag: 'Sesame Seeded',    name: 'Sesame Seeded Sourdough',     desc: 'Sesame-crusted with sunflower seeds inside for a nutty, toasty bite.' },
-    { img: 'assets/blueberry.jpg',        tag: 'Blueberry',        name: 'Blueberry Sourdough',         desc: 'Juicy blueberries swirled through a golden, lightly sweet loaf.' },
-    { video: 'assets/salted-chocolate-chip-cookies.mp4', img: 'assets/salted-chocolate-chip-cookies-poster.webp', tag: 'Salted Choc Chip', name: 'Salted Chocolate Chip Cookies', desc: 'Brown-butter sourdough cookies with dark chocolate and flaky salt.' },
+    { img: 'assets/cranberry-walnut.jpg', tag: 'Cranberry Orange', name: 'Cranberry Orange and Walnut', price: '$14.00',
+      desc: 'Organic flours mixed with just the right amount of cranberry orange and walnuts to make this sourdough perfectly blended and perfectly delicious' },
+    { video: 'assets/rustic-white.mp4', img: 'assets/rustic-white-poster.webp', tag: 'Rustic White', name: 'Rustic White', price: '$12.00',
+      desc: 'Organic White Flour, organic sourdough starter, filtered water and sea salt makes a traditional white sourdough that has the perfect tang!' },
+    { img: 'assets/almond-scones.jpg', tag: 'Scones', name: 'Scone Varieties', price: '$14.00',
+      desc: "Our sourdough scones are tender, buttery and lightly tangy with a perfectly crisp golden edge. Each batch is offered in rotating seasonal and classic flavors. If you don't see your favorite, just ask. Package of four" },
+    { img: 'assets/everything-bagel.jpg', tag: 'Everything Bagel', name: 'Sandwich loaf, Everything but the bagel', price: '$13.00',
+      desc: 'Organic White Sourdough Bread dredged in organic everything bagel seasoning for a flavorful crispy topping' },
+    { video: 'assets/focaccia.mp4', img: 'assets/focaccia-poster.webp', tag: 'Focaccia', name: 'Focaccia Varieties', price: '$17.00',
+      desc: 'Our sourdough focaccia is fermented for a deep flavor and a light, airy texture. Finished with olive oil and your choice of savory or sweet flavors. Perfect for sharing, dipping or on its own.' },
+    { img: 'assets/rosemary-garlic.jpg', tag: 'Garlic Rosemary', name: 'Garlic Rosemary', price: '$14.00',
+      desc: 'Loaded with roasted organic garlic and organic rosemary, perfect addition to any warm meal' },
+    { video: 'assets/maple-pecan-cinnamon-rolls.mp4', img: 'assets/maple-pecan-cinnamon-rolls-poster.webp', tag: 'Maple Pecan Rolls', name: 'Maple Pecan Cinnamon rolls', price: '$15.00',
+      desc: 'Each roll is gooey, comforting and irresistibly aromatic. These are a true indulgence. Naturally leavened with sourdough starter, they have a tender, fluffy texture with a subtle tang. Package of 4' },
+    { img: 'assets/sesame-seeded.jpg', tag: 'Sunflower & Sesame', name: 'Sunflower and sesame', price: '$14.00',
+      desc: 'A hearty, whole grain bread with toasted organic sunflowers seeds and sesame seeds. Crispy with a nutty crunch, this loaf is perfect for sandwiches, toast, or enjoying warm with butter' },
+    { img: 'assets/blueberry.jpg', tag: 'Blueberry Lemon', name: 'Blueberry Lemon Boule', price: '$14.00',
+      desc: '' },
+    { video: 'assets/salted-chocolate-chip-cookies.mp4', img: 'assets/salted-chocolate-chip-cookies-poster.webp', tag: 'Salted Choc Chip', name: 'Signature Salted Chocolate Chip Cookies', price: '$15.00',
+      desc: 'These are the ultimate decadent chocolate chip cookie with a touch of tang and sea salt. 2 oz each cookie' },
   ];
 
   const ORDER_URL = 'https://www.hotplate.com/nianticbaysourdough/2192798f-f786-430f-be27-4a9d75c94595';
@@ -438,7 +452,7 @@
   const list = document.getElementById('bake-list');
   BAKES.forEach(b => {
     const li = document.createElement('li');
-    li.textContent = b.name + ': ' + b.desc;
+    li.textContent = [b.name, b.price, b.desc].filter(Boolean).join(' · ');
     list.appendChild(li);
   });
 
@@ -632,6 +646,7 @@
     const b = BAKES[i % BAKES.length];
     document.getElementById('bake-name').textContent = b.name;
     document.getElementById('bake-desc').textContent = b.desc;
+    document.getElementById('bake-price').textContent = b.price || '';
     document.getElementById('bake-order').href = ORDER_URL;
     let m;
     if (b.video && !reduce) {
