@@ -7,7 +7,7 @@
 <meta name="description" content="Small-batch organic sourdough and seasonal sweet treats from Laura at Niantic Bay Sourdough.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..700,0..100&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..700,0..100&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --u: 1px;
@@ -41,7 +41,7 @@
     left: calc(50% - 720 * var(--u));
     top: calc(50% - 450 * var(--u) + var(--fy));
   }
-  .layer { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
   .slide.is-current .layer, .slide.is-next .layer { will-change: transform; }
 
   .word {
@@ -56,7 +56,9 @@
     background: radial-gradient(closest-side, rgba(80, 50, 25, 0.24), transparent);
     filter: blur(calc(4 * var(--u)));
   }
-  .hero { position: absolute; }
+  .hero { position: absolute; pointer-events: auto; cursor: pointer; }
+  .hero img { transition: transform 0.5s var(--ease); }
+  .hero:hover img { transform: scale(1.025); }
   .hero img { display: block; width: 100%; height: 100%; }
   .hero.photo img {
     object-fit: cover;
@@ -84,6 +86,7 @@
     font: inherit; cursor: pointer; text-decoration: none;
   }
   .ui :focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
+  .ui :is(.more, .order):focus-visible { outline-offset: -3px; border-radius: 999px; }
 
   .head {
     position: absolute; left: calc(50 * var(--n)); right: calc(50 * var(--n));
@@ -153,7 +156,88 @@
     font: 600 calc(21 * var(--n))/1 Inter, sans-serif; letter-spacing: 0.2em;
     padding: calc(10 * var(--n)) calc(16 * var(--n));
   }
-  .order:hover { opacity: 0.85; }
+  .order:hover, .more:hover { opacity: 0.85; }
+  .order, .more { white-space: nowrap; }
+  .actions { display: flex; align-items: center; }
+  .more {
+    font: 600 calc(21 * var(--n))/1 Inter, sans-serif; letter-spacing: 0.2em;
+    padding: calc(10 * var(--n)) calc(16 * var(--n));
+  }
+  .actions .sep { width: 1px; height: calc(18 * var(--n)); background: rgba(255, 255, 255, 0.7); }
+
+  /* ---------- Details panel (slides in from the right; bottom sheet on phones) ---------- */
+  .stage { transition: transform 0.8s var(--ease); }
+  html.details-open .stage { transform: translateX(calc(-0.5 * (min(480px, 40vw) + 20px))); }
+  .dots, .count, .foot, .arrow { transition: opacity 0.4s; }
+  html.details-open :is(.dots, .count, .foot, .arrow, .peek) { opacity: 0 !important; }
+
+  .panel {
+    --pbg: #F4C7A8;
+    --tone: #6b4a2f;
+    --tone: color-mix(in oklab, var(--pbg) 38%, #2b1d12);
+    position: fixed; inset: 20px 20px 20px auto; margin: 0;
+    width: min(480px, 40vw); height: auto; max-width: none; max-height: none;
+    padding: 0; border: 0; border-radius: 28px; overflow: hidden;
+    background: #FFFBF5; color: #231a12;
+    box-shadow: 0 30px 80px rgba(60, 35, 15, 0.28);
+    text-shadow: none;
+  }
+  .panel::backdrop { background: rgba(40, 25, 10, 0.12); }
+  .panel-in {
+    height: 100%; overflow-y: auto; overscroll-behavior: contain;
+    padding: 16px 16px 26px; display: flex; flex-direction: column;
+  }
+  .p-media { position: relative; flex: none; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: var(--pbg); }
+  .p-track {
+    display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; cursor: grab;
+  }
+  .p-track::-webkit-scrollbar { display: none; }
+  .p-track > * { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; display: block; user-select: none; }
+  .p-nav, .p-close {
+    position: absolute; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0;
+    background: rgba(255, 251, 245, 0.92); color: #231a12; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 4px 14px rgba(40, 25, 10, 0.18);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .p-nav:hover, .p-close:hover { transform: scale(1.06); }
+  .p-nav { top: 50%; margin-top: -20px; }
+  .p-nav.prev { left: 12px; }
+  .p-nav.next { right: 12px; }
+  .p-nav:disabled { opacity: 0; pointer-events: none; }
+  .p-close { top: 12px; right: 12px; }
+  .p-nav svg, .p-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .p-count {
+    position: absolute; z-index: 2; top: 18px; left: 14px; padding: 5px 10px; border-radius: 99px;
+    background: rgba(35, 26, 18, 0.55); color: #fff; font: 600 12px/1 Inter, sans-serif; letter-spacing: 0.04em;
+  }
+  .p-dots { position: absolute; z-index: 2; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  .p-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.65); cursor: pointer; transition: width 0.3s, background 0.3s; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+  .p-dots button[aria-current="true"] { width: 22px; background: #fff; }
+  [hidden] { display: none !important; }
+  .p-body { padding: 22px 8px 0; }
+  .p-eyebrow { font: 600 11px/1 Inter, sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--tone); }
+  .p-name {
+    margin-top: 10px; font: 600 32px/1.08 Fraunces, Georgia, serif;
+    font-variation-settings: "opsz" 72, "SOFT" 50; letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .p-price { margin-top: 8px; font: 600 18px/1 Inter, sans-serif; color: var(--tone); }
+  .p-desc { margin-top: 14px; font: 400 15.5px/1.65 Inter, sans-serif; color: #5a4d40; }
+  .p-desc:empty { display: none; }
+  .p-note { margin-top: 14px; font: 500 13px/1.4 Inter, sans-serif; color: #8a7b6c; }
+  .p-actions { margin-top: 22px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .p-order {
+    background: var(--tone); color: #fff; text-decoration: none;
+    font: 600 15px/1 Inter, sans-serif; letter-spacing: 0.02em;
+    padding: 15px 24px; border-radius: 99px; transition: filter 0.2s;
+  }
+  .p-order:hover { filter: brightness(1.12); }
+  .p-back {
+    background: none; border: 0; cursor: pointer; color: #5a4d40;
+    font: 500 15px/1 Inter, sans-serif; padding: 15px 10px;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(90, 77, 64, 0.35);
+  }
+  .panel :focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
 
   .arrow {
     position: absolute; bottom: calc(30 * var(--n));
@@ -185,7 +269,18 @@
     .peek { display: none; }
     .foot { bottom: 14px; width: calc(100vw - 130px); }
     .label { font-size: 13px; white-space: normal; }
-    .order { font-size: 15px; padding: 9px 14px; }
+    .order, .more { font-size: 13px; padding: 9px 9px; letter-spacing: 0.13em; }
+    .actions .sep { height: 14px; }
+    html.details-open .stage { transform: none; }
+    .panel {
+      inset: auto 0 0 0; width: 100%; height: auto;
+      border-radius: 24px 24px 0 0;
+    }
+    /* the sheet hugs its content and scrolls if it gets taller than the screen */
+    .panel-in { height: auto; max-height: min(88dvh, 780px); padding: 12px 12px calc(22px + env(safe-area-inset-bottom)); }
+    .p-media { aspect-ratio: 5 / 4; }
+    .p-name { font-size: 26px; }
+    .p-desc { font-size: 15px; }
     .arrow { width: 48px; height: 48px; bottom: 12px; }
     .arrow.prev { left: 8px; }
     .arrow.next { right: 8px; }
@@ -194,7 +289,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .pc img { animation: none; }
-    .dot i, .peek { transition: none; }
+    .dot i, .peek, .stage, .hero img { transition: none; }
   }
 </style>
 </head>
@@ -233,13 +328,47 @@
 
   <div class="foot rise">
     <p class="label" id="label" aria-live="polite"></p>
-    <a class="order" id="order" target="_blank" rel="noopener">ORDER NOW</a>
+    <div class="actions">
+      <button class="more" id="more" type="button" aria-haspopup="dialog">DETAILS +</button>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="order" id="order" target="_blank" rel="noopener">ORDER NOW</a>
+    </div>
   </div>
 
   <button class="arrow next rise" id="next" type="button" aria-label="Next bake">
     <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20 M16 6l8 8-8 8"/></svg>
   </button>
 </div>
+
+<dialog class="panel" id="panel" aria-labelledby="p-name">
+  <div class="panel-in">
+    <div class="p-media">
+      <div class="p-track" id="p-track"></div>
+      <span class="p-count" id="p-count"></span>
+      <button class="p-close" type="button" data-close aria-label="Close details">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button class="p-nav prev" type="button" aria-label="Previous photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="p-nav next" type="button" aria-label="Next photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <div class="p-dots" id="p-dots"></div>
+    </div>
+    <div class="p-body">
+      <p class="p-eyebrow" id="p-eyebrow"></p>
+      <h2 class="p-name" id="p-name"></h2>
+      <p class="p-price" id="p-price"></p>
+      <p class="p-desc" id="p-desc"></p>
+      <p class="p-note">Baked fresh for each drop. Order on Hotplate while it's open.</p>
+      <div class="p-actions">
+        <a class="p-order" id="p-order" target="_blank" rel="noopener">Order now ↗</a>
+        <button class="p-back" type="button" data-close>Back to bakes</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <script>
 (() => {
@@ -262,6 +391,32 @@
     { slug: 'cookies',   word: 'Cookies',   name: 'Signature Salted Chocolate Chip Cookies', price: 15, bg: '#E9B9B5', photo: 'assets/salted-chocolate-chip-cookies-poster.webp' },
   ];
   const CUT = (slug, n) => `assets/v2/${slug}-${n}.webp`;
+
+  /* Details panel content, word for word from the Hotplate menu (typos fixed). `video` is the
+     bake's own clip (shown first in the gallery); `gallery` are Hotplate's photo IDs. */
+  const DETAILS = {
+    cranberry: { gallery: ['4e666995-9e81-4030-bea9-dbdaa3feaaea', '4f73bbaa-c153-4d9a-9b19-775b3a4ac750'],
+      desc: 'Organic flours mixed with just the right amount of cranberry orange and walnuts to make this sourdough perfectly blended and perfectly delicious' },
+    rustic: { video: 'assets/rustic-white.mp4', gallery: ['e44ee783-6e4d-423f-ab90-f64368afb2b7', 'c609c967-a613-494e-b675-01e08458588a'],
+      desc: 'Organic White Flour, organic sourdough starter, filtered water and sea salt makes a traditional white sourdough that has the perfect tang!' },
+    scones: { gallery: ['1ab05b8f-7e1f-4e60-a465-266f6c7a91cf', '53e8481f-6dd6-4f8f-a235-26d1a106fdb3', 'ffb39dd8-d0af-4e57-9675-a0d237bfd4dc', '7be22001-c3fe-41cf-bab5-83f43f793b27'],
+      desc: "Our sourdough scones are tender, buttery and lightly tangy with a perfectly crisp golden edge. Each batch is offered in rotating seasonal and classic flavors. If you don't see your favorite, just ask. Package of four" },
+    bagel: { gallery: ['518f0a55-801b-445d-b90f-22dd5197f73e', 'fb8e4db1-6a20-4027-bec9-81d041c73f5e'],
+      desc: 'Organic White Sourdough Bread dredged in organic everything bagel seasoning for a flavorful crispy topping' },
+    focaccia: { video: 'assets/focaccia.mp4', gallery: ['e640a9e7-57d7-4ff0-bda7-34ee49e364bc', '366508b8-af36-4973-86ae-0d028a525fed', '9dfd9ecd-1e8d-4603-93ca-76faa2625f2a'],
+      desc: 'Our sourdough focaccia is fermented for a deep flavor and a light, airy texture. Finished with olive oil and your choice of savory or sweet flavors. Perfect for sharing, dipping or on its own.' },
+    garlic: { gallery: ['77519605-02d7-49c3-ac64-76a1404e9e10'],
+      desc: 'Loaded with roasted organic garlic and organic rosemary, perfect addition to any warm meal' },
+    cinnamon: { video: 'assets/maple-pecan-cinnamon-rolls.mp4', gallery: ['750143e1-3a68-4b28-97ca-eefa0c35c735'],
+      desc: 'Each roll is gooey, comforting and irresistibly aromatic. These are a true indulgence. Naturally leavened with sourdough starter, they have a tender, fluffy texture with a subtle tang. Package of 4' },
+    sunflower: { gallery: ['e6df6795-15c1-4a93-b07f-88ae118b00fb'],
+      desc: 'A hearty, whole grain bread with toasted organic sunflowers seeds and sesame seeds. Crispy with a nutty crunch, this loaf is perfect for sandwiches, toast, or enjoying warm with butter' },
+    blueberry: { gallery: ['9cd8b511-106f-47c0-9564-8f2903632817', 'e1c10bd2-27b2-472a-8b07-b1eb63d2f751'],
+      desc: '' },
+    cookies: { video: 'assets/salted-chocolate-chip-cookies.mp4', gallery: ['6d1dc852-5970-4683-abb5-7e6257e1d103'],
+      desc: 'These are the ultimate decadent chocolate chip cookie with a touch of tang and sea salt. 2 oz each cookie' },
+  };
+  const HOTPLATE_IMG = (id) => `https://2g5xmdu6hp.ucarecd.net/${id}/-/scale_crop/1000x1000/center/-/format/auto/-/quality/smart/`;
 
   /* Piece layouts on the 1440 x 900 frame: [item, x, y, box, rotation, mirror, layer].
      Each piece is fitted inside a box x box square. Slides alternate A / B. */
@@ -407,6 +562,9 @@
     hero.className = cut ? 'hero' : 'hero photo';
     hero.append(lazyImg(cut ? CUT(bake.slug, 0) : bake.photo));
     hero.firstChild.alt = bake.name;
+    hero.addEventListener('click', () => {
+      if (!busy && i === cur && performance.now() - swipedAt > 400) openDetails();
+    });
     layers[2].append(hero);
     imgs.push(hero.firstChild);
 
@@ -592,21 +750,150 @@
   document.getElementById('next').addEventListener('click', () => { user(); next(true); });
   document.getElementById('prev').addEventListener('click', () => { user(); prev(true); });
   addEventListener('keydown', (e) => {
+    if (panelOpen) return;               // the panel handles its own keys
     if (e.key === 'ArrowRight') { user(); next(true); }
     else if (e.key === 'ArrowLeft') { user(); prev(true); }
   });
-  let down = null;
+  let down = null, swipedAt = -Infinity;
   stage.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
   addEventListener('pointerup', (e) => {
     if (!down) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     down = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { user(); dx < 0 ? next(true) : prev(true); }
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      swipedAt = performance.now();
+      user(); dx < 0 ? next(true) : prev(true);
+    }
   });
   addEventListener('pointercancel', () => { down = null; });
   setInterval(() => {
-    if (!document.hidden && !busy && slides.length && performance.now() - lastUser > IDLE_MS) next();
+    if (!document.hidden && !busy && !panelOpen && slides.length && performance.now() - lastUser > IDLE_MS) next();
   }, AUTO_MS);
+
+  /* ---------- Details panel ---------- */
+  const panel = document.getElementById('panel');
+  const pTrack = document.getElementById('p-track');
+  const pDots = document.getElementById('p-dots');
+  const pCount = document.getElementById('p-count');
+  const pPrev = panel.querySelector('.p-nav.prev');
+  const pNext = panel.querySelector('.p-nav.next');
+  const moreBtn = document.getElementById('more');
+  let panelOpen = false, photoCount = 1;
+
+  const photoIndex = () => Math.round(pTrack.scrollLeft / Math.max(1, pTrack.clientWidth));
+  function goPhoto(i) {
+    i = clamp(i, 0, photoCount - 1);
+    pTrack.scrollTo({ left: i * pTrack.clientWidth, behavior: mqReduce.matches ? 'auto' : 'smooth' });
+  }
+  function syncPhotos() {
+    const i = photoIndex();
+    [...pDots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+    pCount.textContent = `${i + 1} / ${photoCount}`;
+    pPrev.disabled = i === 0;
+    pNext.disabled = i === photoCount - 1;
+    [...pTrack.children].forEach((el, k) => {     // only the visible clip plays
+      if (el.tagName !== 'VIDEO') return;
+      if (k === i) { const p = el.play(); if (p) p.catch(() => {}); } else el.pause();
+    });
+  }
+  let photoRaf = 0;
+  pTrack.addEventListener('scroll', () => { cancelAnimationFrame(photoRaf); photoRaf = requestAnimationFrame(syncPhotos); }, { passive: true });
+  pPrev.addEventListener('click', () => goPhoto(photoIndex() - 1));
+  pNext.addEventListener('click', () => goPhoto(photoIndex() + 1));
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { goPhoto(photoIndex() - 1); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { goPhoto(photoIndex() + 1); e.preventDefault(); }
+  });
+  // mouse users can drag the photos too (touch swipes natively)
+  let pDrag = null;
+  pTrack.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || photoCount < 2) return;
+    pDrag = { x: e.clientX, left: pTrack.scrollLeft, start: photoIndex() };
+    pTrack.style.scrollSnapType = 'none';
+    pTrack.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  pTrack.addEventListener('pointermove', (e) => { if (pDrag) pTrack.scrollLeft = pDrag.left - (e.clientX - pDrag.x); });
+  const endPDrag = (e) => {
+    if (!pDrag) return;
+    const dx = e.clientX - pDrag.x, start = pDrag.start;
+    pDrag = null;
+    pTrack.style.scrollSnapType = '';
+    goPhoto(Math.abs(dx) > 40 ? start + (dx < 0 ? 1 : -1) : start);
+  };
+  pTrack.addEventListener('pointerup', endPDrag);
+  pTrack.addEventListener('pointercancel', endPDrag);
+
+  function openDetails() {
+    if (panelOpen || !slides.length) return;
+    const b = BAKES[cur], d = DETAILS[b.slug] || { gallery: [], desc: '' };
+    panel.style.setProperty('--pbg', b.bg);
+    document.getElementById('p-eyebrow').textContent = `Bake ${pad(cur + 1)} of ${pad(N)}`;
+    document.getElementById('p-name').textContent = b.name;
+    document.getElementById('p-price').textContent = `$${b.price}`;
+    document.getElementById('p-desc').textContent = d.desc;
+    document.getElementById('p-order').href = ORDER_URL;
+
+    // her own photo or clip first, then Hotplate's photos
+    let first;
+    if (d.video && !mqReduce.matches) {
+      first = document.createElement('video');
+      first.muted = true; first.loop = true; first.playsInline = true;
+      first.setAttribute('muted', ''); first.setAttribute('playsinline', '');
+      first.poster = b.photo; first.src = d.video;
+    } else {
+      first = new Image();
+      first.src = b.photo;
+      first.alt = b.name;
+    }
+    const rest = d.gallery.map((id, k) => {
+      const im = new Image();
+      im.src = HOTPLATE_IMG(id);
+      im.alt = `${b.name}, photo ${k + 2}`;
+      im.decoding = 'async';
+      return im;
+    });
+    [first, ...rest].forEach((el) => { el.draggable = false; });
+    pTrack.replaceChildren(first, ...rest);
+    photoCount = 1 + rest.length;
+    pDots.replaceChildren(...Array.from({ length: photoCount }, (_, k) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `Show photo ${k + 1} of ${photoCount}`);
+      dot.addEventListener('click', () => goPhoto(k));
+      return dot;
+    }));
+    pDots.hidden = pPrev.hidden = pNext.hidden = pCount.hidden = photoCount < 2;
+
+    panelOpen = true;
+    peek.classList.remove('on');
+    root.classList.add('details-open');
+    panel.showModal();
+    pTrack.scrollTo({ left: 0, behavior: 'instant' });
+    syncPhotos();
+    if (!mqReduce.matches) {
+      const from = mqMobile.matches ? 'translateY(100%)' : 'translateX(calc(100% + 40px))';
+      panel.animate([{ transform: from }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(0.22, 0.8, 0.3, 1)' });
+    }
+  }
+  function closeDetails() {
+    if (!panel.open) return;
+    root.classList.remove('details-open');
+    if (mqReduce.matches) { panel.close(); return; }
+    const to = mqMobile.matches ? 'translateY(100%)' : 'translateX(calc(100% + 40px))';
+    const a = panel.animate([{ transform: 'none' }, { transform: to }], { duration: 420, easing: 'cubic-bezier(0.55, 0, 0.75, 0.4)' });
+    a.onfinish = () => panel.close();
+  }
+  panel.addEventListener('close', () => {
+    panelOpen = false;
+    root.classList.remove('details-open');
+    pTrack.replaceChildren();         // stops any playing clip
+    user();                           // give the visitor a moment before autoplay resumes
+    moreBtn.focus({ preventScroll: true });
+  });
+  panel.addEventListener('cancel', (e) => { e.preventDefault(); closeDetails(); });
+  panel.addEventListener('click', (e) => { if (e.target === panel || e.target.closest('[data-close]')) closeDetails(); });
+  moreBtn.addEventListener('click', () => { if (!busy) openDetails(); });
   addEventListener('resize', () => { setScale(); layoutWords(); });
 
   /* ---------- Opening ---------- */
@@ -654,7 +941,7 @@
   setTimeout(reveal, 3000);    // failsafe
   addEventListener('hashchange', () => {
     const i = BAKES.findIndex((b) => '#' + b.slug === location.hash.toLowerCase());
-    if (i >= 0 && slides.length) { user(); go(i, i > target() ? 1 : -1, true); }
+    if (i >= 0 && slides.length) { closeDetails(); user(); go(i, i > target() ? 1 : -1, true); }
   });
 })();
 </script>
