@@ -200,65 +200,83 @@
   .dots, .count, .foot, .arrow { transition: opacity 0.4s; }
   html.details-open :is(.dots, .count, .foot, .arrow, .peek, .dock) { opacity: 0 !important; pointer-events: none; }
 
-  /* ---------- Contact dock: iOS-style liquid glass ---------- */
+  /* ---------- Contact dock: frosted glass, collapsed to one button above the next arrow ---------- */
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .dock {
-    --tile: calc(54 * var(--n));
-    position: absolute; right: calc(30 * var(--n)); top: 50%; translate: 0 -50%;
-    display: flex; flex-direction: column; gap: calc(10 * var(--n));
-    padding: calc(10 * var(--n)); border-radius: calc(32 * var(--n));
-    pointer-events: auto; text-shadow: none; isolation: isolate;
-    background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.16));
-    -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.04);
-    backdrop-filter: blur(22px) saturate(1.8) brightness(1.04);
-    border: 1px solid rgba(255, 255, 255, 0.42);
+    --tile: calc(50 * var(--n));
+    --pad: calc(6 * var(--n));
+    --gap: calc(8 * var(--n));
+    --ink: #3a2a1c;
+    --ink: color-mix(in oklab, var(--cur, #E8D3B0) 26%, #22160c);
+    --spring: cubic-bezier(0.32, 0.72, 0, 1);
+    position: absolute;
+    /* centred over the next arrow (arrow: right 36, size 52) and sitting just above it */
+    right: calc(62 * var(--n) - var(--tile) / 2 - var(--pad));
+    bottom: calc(96 * var(--n));
+    display: grid; grid-template-rows: 0fr auto;
+    padding: var(--pad); border-radius: 999px;
+    pointer-events: auto; text-shadow: none;
+    background: linear-gradient(170deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.22));
+    -webkit-backdrop-filter: blur(24px) saturate(1.7);
+    backdrop-filter: blur(24px) saturate(1.7);
+    border: 1px solid rgba(255, 255, 255, 0.7);
     box-shadow:
-      0 22px 50px rgba(60, 35, 15, 0.16),
-      0 2px 6px rgba(60, 35, 15, 0.08),
-      inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
-      inset 0 -1px 1px rgba(255, 255, 255, 0.3),
-      inset 0 0 24px rgba(255, 255, 255, 0.12);
-    transition: opacity 0.4s;
+      0 12px 32px rgba(70, 45, 20, 0.1),
+      inset 0 1px 1px rgba(255, 255, 255, 0.95),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.35);
+    transition: grid-template-rows 0.55s var(--spring), opacity 0.4s;
   }
-  /* specular sheen across the top, like light catching the glass */
-  .dock::before {
-    content: ""; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none; z-index: -1;
-    background: radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%);
-  }
-  .ui .dock-btn {
+  .dock.open { grid-template-rows: 1fr auto; }
+  /* clip vertically while it grows, but let the tooltips hang out to the left */
+  .dock-items { min-height: 0; overflow-x: visible; overflow-y: clip; }
+  .dock-list { display: flex; flex-direction: column; gap: var(--gap); padding-bottom: var(--gap); }
+
+  .ui :is(.dock-btn, .dock-toggle) {
     position: relative; display: grid; place-items: center;
-    width: var(--tile); height: var(--tile); border-radius: calc(var(--tile) * 0.32);
-    color: #fff;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.1));
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow:
-      0 6px 14px rgba(60, 35, 15, 0.12),
-      inset 0 1px 1px rgba(255, 255, 255, 0.9),
-      inset 0 -1px 2px rgba(255, 255, 255, 0.2);
-    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s;
+    width: var(--tile); height: var(--tile); border-radius: 50%; padding: 0;
+    color: var(--ink);
+    background: linear-gradient(170deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.42));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 1px #fff;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, color 0.6s;
   }
-  .dock-btn svg {
-    width: 50%; height: 50%; fill: currentColor;
-    filter: drop-shadow(0 1px 1.5px rgba(50, 30, 12, 0.35)) drop-shadow(0 2px 6px rgba(50, 30, 12, 0.18));
-  }
-  .ui .dock-btn:hover { transform: scale(1.1); background: linear-gradient(160deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.18)); }
-  .ui .dock-btn:active { transform: scale(0.94); transition-duration: 0.12s; }
-  .ui .dock-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: calc(var(--tile) * 0.32); }
+  .dock-btn svg, .dock-toggle svg { width: 46%; height: 46%; fill: currentColor; }
+  .ui :is(.dock-btn, .dock-toggle):hover { transform: scale(1.08); background: rgba(255, 255, 255, 0.9); }
+  .ui :is(.dock-btn, .dock-toggle):active { transform: scale(0.94); transition-duration: 0.12s; }
+  .ui :is(.dock-btn, .dock-toggle):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
   .dock-btn[aria-disabled="true"] { cursor: default; }
-  /* glass tooltip to the left of each button */
-  .dock-btn::after {
-    content: attr(data-tip); position: absolute; right: calc(100% + 16px); top: 50%;
+
+  /* the three buttons pop in from the toggle, nearest first */
+  .dock-btn { opacity: 0; scale: 0.5; translate: 0 calc(14 * var(--n)); visibility: hidden;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, color 0.6s,
+      opacity 0.25s, scale 0.3s var(--spring), translate 0.3s var(--spring), visibility 0s 0.35s; }
+  .dock.open .dock-btn { opacity: 1; scale: 1; translate: 0 0; visibility: visible;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, color 0.6s,
+      opacity 0.3s, scale 0.5s cubic-bezier(0.34, 1.4, 0.64, 1), translate 0.5s var(--spring), visibility 0s; }
+  .dock.open #dock-map { transition-delay: 0s, 0s, 0s, 0.05s, 0.05s, 0.05s, 0s; }
+  .dock.open #dock-message { transition-delay: 0s, 0s, 0s, 0.11s, 0.11s, 0.11s, 0s; }
+  .dock.open #dock-phone { transition-delay: 0s, 0s, 0s, 0.17s, 0.17s, 0.17s, 0s; }
+
+  /* toggle: chat icon when closed, a close mark when open */
+  .dock-toggle svg { position: absolute; transition: opacity 0.25s, rotate 0.4s var(--spring), scale 0.4s var(--spring); }
+  .dock-toggle .i-close { opacity: 0; rotate: -90deg; scale: 0.6; }
+  .dock.open .dock-toggle .i-open { opacity: 0; rotate: 90deg; scale: 0.6; }
+  .dock.open .dock-toggle .i-close { opacity: 1; rotate: 0deg; scale: 1; }
+
+  /* frosted tooltip to the left */
+  .dock-btn::after, .dock-toggle::after {
+    content: attr(data-tip); position: absolute; right: calc(100% + 14px); top: 50%;
     translate: 6px -50%; opacity: 0; pointer-events: none; white-space: nowrap;
-    font: 600 13px/1 Inter, sans-serif; letter-spacing: 0.02em; color: #2b1d12;
+    font: 600 13px/1 Inter, sans-serif; letter-spacing: 0.02em; color: var(--ink);
     padding: 8px 12px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(255, 255, 255, 0.82);
     -webkit-backdrop-filter: blur(14px) saturate(1.6);
     backdrop-filter: blur(14px) saturate(1.6);
-    box-shadow: 0 8px 20px rgba(60, 35, 15, 0.14), inset 0 1px 0 #fff;
+    border: 1px solid rgba(255, 255, 255, 0.9);
     transition: opacity 0.2s, translate 0.25s;
   }
-  .dock-btn:is(:hover, :focus-visible)::after { opacity: 1; translate: 0 -50%; }
+  .dock-btn:is(:hover, :focus-visible)::after,
+  .dock:not(.open) .dock-toggle:is(:hover, :focus-visible)::after { opacity: 1; translate: 0 -50%; }
 
   .panel {
     --pbg: #F4C7A8;
@@ -374,11 +392,9 @@
     .dot i { width: 7px; height: 7px; }
     .dot[aria-current="true"] i { width: 24px; }
     .peek { display: none; }
-    .dock {
-      --tile: 46px; flex-direction: row; gap: 8px; padding: 7px; border-radius: 26px;
-      right: auto; left: 50%; top: 98px; translate: -50% 0;
-    }
-    .dock-btn::after { display: none; }
+    /* above the next arrow (phone arrow: 48px, 8px from the right, 12px from the bottom) */
+    .dock { --tile: 44px; --pad: 5px; --gap: 7px; right: calc(32px - var(--tile) / 2 - var(--pad)); bottom: 70px; }
+    .dock-btn::after, .dock-toggle::after { display: none; }
     .foot { bottom: 14px; width: calc(100vw - 130px); }
     .label { font-size: 15px; white-space: normal; }
     .foot { gap: 11px; }
@@ -405,6 +421,7 @@
     .pc img { animation: none; }
     .dot i, .peek, .stage, .hero img { transition: none; }
     .ui .more::after { animation: none; }
+    .dock, .dock-btn, .dock.open .dock-btn, .dock-toggle svg { transition: none !important; }
   }
 </style>
 </head>
@@ -456,6 +473,8 @@
 
   <!-- Contact dock (iOS glass). Links are set from CONTACT in the script. -->
   <nav class="dock rise" id="dock" aria-label="Contact">
+    <div class="dock-items" id="dock-items">
+    <div class="dock-list">
     <a class="dock-btn" id="dock-phone" data-tip="Call">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
       <span class="sr">Call</span>
@@ -468,6 +487,13 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/></svg>
       <span class="sr">Directions</span>
     </a>
+    </div>
+    </div>
+    <button class="dock-toggle" id="dock-toggle" type="button" aria-expanded="false" aria-controls="dock-items" aria-label="Contact us" data-tip="Contact us">
+      <!-- closed: chat bubble with dots; open: close mark -->
+      <svg class="i-open" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3.2c-5.5 0-10 3.6-10 8 0 2.4 1.3 4.6 3.4 6.1-.2 1.4-.9 2.6-1.9 3.5 2 .1 3.9-.6 5.4-1.8 1 .3 2 .4 3.1.4 5.5 0 10-3.6 10-8.2s-4.5-8-10-8zM7.6 12.6a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zm4.4 0a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zm4.4 0a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"/></svg>
+      <svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
   </nav>
 </div>
 
@@ -619,6 +645,28 @@
     const a = document.getElementById(id);
     if (href) a.href = href;
     else { a.setAttribute('role', 'link'); a.setAttribute('aria-disabled', 'true'); a.tabIndex = 0; }
+  }
+
+  // contact dock: collapsed to one button; opens upward
+  const dock = document.getElementById('dock');
+  const dockToggle = document.getElementById('dock-toggle');
+  let dockTouched = false;
+  function setDock(open) {
+    dock.classList.toggle('open', open);
+    dockToggle.setAttribute('aria-expanded', String(open));
+    dockToggle.setAttribute('aria-label', open ? 'Close contact options' : 'Contact us');
+  }
+  dockToggle.addEventListener('click', () => { dockTouched = true; setDock(!dock.classList.contains('open')); });
+  dock.addEventListener('pointerdown', () => { dockTouched = true; });
+  addEventListener('pointerdown', (e) => { if (dock.classList.contains('open') && !dock.contains(e.target)) setDock(false); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dock.classList.contains('open')) { setDock(false); dockToggle.focus({ preventScroll: true }); }
+  });
+  // once after the page appears: open the dock for a moment, then tuck it away again
+  function dockDemo() {
+    if (dockTouched || document.hidden || root.classList.contains('details-open')) return;
+    setDock(true);
+    setTimeout(() => { if (!dockTouched) setDock(false); }, 2600);
   }
   document.getElementById('count-all').textContent = pad(N);
 
@@ -1020,6 +1068,7 @@
 
     panelOpen = true;
     peek.classList.remove('on');
+    setDock(false);
     root.classList.add('details-open');
     panel.showModal();
     pTrack.scrollTo({ left: 0, behavior: 'instant' });
@@ -1058,7 +1107,7 @@
     slides[cur].layers.forEach((l, j) => l.animate(
       [{ transform: `translate3d(${FACTORS[j] * FW}px,0,0)` }, { transform: 'translate3d(0,0,0)' }],
       { duration: 900, easing: ease }));
-    const rise = [['.logo', 250], ['.dots', 330], ['.count', 410], ['.prev', 490], ['.foot', 570], ['.next', 650]];
+    const rise = [['.logo', 250], ['.dots', 330], ['.count', 410], ['.prev', 490], ['.foot', 570], ['.next', 650], ['.dock', 730]];
     for (const [sel, delay] of rise) {
       document.querySelector('.ui ' + sel).animate(
         [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }],
@@ -1088,6 +1137,7 @@
         measureFont();
         layoutWords();
         opening();
+        setTimeout(dockDemo, 2000);   // show once that the contact button opens
         setTimeout(() => { for (let i = 0; i < N; i++) prime(i); }, 2500);
       });
     });
