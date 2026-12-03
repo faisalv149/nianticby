@@ -4,22 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Niantic Bay Sourdough — Organic Sourdough, Baked with Patience</title>
-<meta name="description" content="Sourdough bread made with wholesome organic ingredients, plus seasonal sourdough sweet treats. Subscribe to hear about the next drop.">
+<meta name="description" content="Sourdough bread made with wholesome organic ingredients, plus seasonal sourdough sweet treats. Order fresh bakes through Hotplate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter+Tight:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,600&family=Inter+Tight:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <script>
   // Hide the frame until fonts are ready so the entrance never plays on fallback type.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('pre');
 </script>
 <style>
   :root {
-    --bg: #F5F8EF;
-    --forest: #08482D;
-    --mint: #DAE7C7;
-    --ink: #101410;
-    --sub: #5E5E61;
-    --crumb: #E9DFCD;
+    --bg: #FFF7EE;            /* warm cream */
+    --accent: #1E3A5C;        /* deep bay navy */
+    --accent-hover: #28507E;
+    --wheat: #F3E2C4;         /* badge / soft fills */
+    --note: #C0602F;          /* terracotta, hand-drawn notes */
+    --ink: #1F1A15;           /* crust-dark text */
+    --sub: #6E655C;
+    --crumb: #EADBC4;
     --u: min(calc(100vw / 1440), calc(100vh / 1080));
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -46,43 +48,35 @@
   }
 
   /* ---------- Top bar ---------- */
+  /* Centred logo: loaf-on-the-bay mark + serif wordmark */
   .logo {
     position: absolute; z-index: 4;
-    left: calc(37 * var(--u)); top: calc(36 * var(--u));
-    display: flex; align-items: center; gap: calc(9 * var(--u));
-    font: 700 calc(22 * var(--u))/1 "Inter Tight", Inter, sans-serif;
-    letter-spacing: -0.025em;
+    left: 50%; top: calc(30 * var(--u));
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: calc(11 * var(--u));
+    color: var(--accent);
+    white-space: nowrap;
   }
-  .logo svg { width: calc(28 * var(--u)); height: calc(28 * var(--u)); flex: none; }
-
-  .nav {
-    position: absolute; z-index: 4;
-    left: calc(505 * var(--u)); top: calc(29 * var(--u));
-    height: calc(40 * var(--u));
-    display: flex; align-items: center; gap: calc(31 * var(--u));
+  .logo svg { width: calc(46 * var(--u)); height: calc(46 * var(--u)); flex: none; }
+  .logo-text { display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
+  .logo-name {
+    font: 600 calc(27 * var(--u))/1 Fraunces, Georgia, serif;
+    font-variation-settings: "opsz" 72;
+    letter-spacing: -0.015em;
   }
-  .nav a { font: 400 calc(16.4 * var(--u))/1 Inter, sans-serif; color: #1D221D; transition: color .2s; }
-  .nav a:hover { color: var(--forest); }
-
-  .pill {
-    position: absolute; z-index: 4;
-    top: calc(29 * var(--u)); height: calc(40 * var(--u));
-    border-radius: 999px;
-    display: grid; place-items: center;
-    font: 500 calc(15 * var(--u))/1 Inter, sans-serif;
-    transition: background-color .2s;
+  .logo-sub {
+    font: 500 calc(9.6 * var(--u))/1 Inter, sans-serif;
+    letter-spacing: .42em;
+    color: var(--note);
+    padding-left: calc(1 * var(--u));
   }
-  .login { left: calc(1211 * var(--u)); width: calc(92 * var(--u)); background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(16, 20, 16, .07); }
-  .signup { left: calc(1304 * var(--u)); width: calc(97 * var(--u)); background: var(--forest); color: #fff; }
-  .login:hover { background: #fbfdf8; }
-  .signup:hover { background: #0B5A39; }
 
   /* ---------- Copy ---------- */
   .badge {
     position: absolute; z-index: 3;
     left: calc(575 * var(--u)); top: calc(115 * var(--u));
     width: calc(292 * var(--u)); height: calc(37 * var(--u));
-    border-radius: 999px; background: var(--mint); color: var(--forest);
+    border-radius: 999px; background: var(--wheat); color: var(--accent);
     display: grid; place-items: center;
     font: 500 calc(16.6 * var(--u))/1 Inter, sans-serif;
     white-space: nowrap;
@@ -109,7 +103,7 @@
   .note {
     position: absolute; z-index: 5;
     font: 600 calc(34 * var(--u))/calc(33 * var(--u)) Caveat, cursive;
-    color: var(--forest);
+    color: var(--note);
     transform-origin: 0 0;
     white-space: nowrap;
     pointer-events: none;
@@ -120,7 +114,7 @@
     width: 100%; height: 100%;
     pointer-events: none; overflow: visible;
   }
-  .stroke { fill: none; stroke: var(--forest); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .stroke { fill: none; stroke: var(--note); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ---------- Card row ---------- */
   .row {
@@ -135,7 +129,7 @@
   }
   .row.dragging { cursor: grabbing; }
   .tag::after { content: " +"; opacity: .55; }
-  .row:focus-visible { outline: 2px dashed rgba(8, 72, 45, .35); outline-offset: -6px; border-radius: 12px; }
+  .row:focus-visible { outline: 2px dashed rgba(30, 58, 92, .35); outline-offset: -6px; border-radius: 12px; }
   .card {
     position: absolute; left: 0; top: 0;
     background: var(--crumb);
@@ -161,7 +155,7 @@
     border-radius: 999px;
     background: rgba(255, 255, 255, .74);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    color: var(--forest);
+    color: var(--accent);
     font: 500 calc(12.5 * var(--cu, 1px))/calc(26 * var(--cu, 1px)) Inter, sans-serif;
     white-space: nowrap;
   }
@@ -172,17 +166,17 @@
     left: calc(626 * var(--u)); top: calc(901 * var(--u));
     width: calc(190 * var(--u)); height: calc(74 * var(--u));
   }
-  .ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--accent); }
   .btn {
     position: absolute;
     left: calc(9 * var(--u)); top: calc(8 * var(--u));
     width: calc(172 * var(--u)); height: calc(58 * var(--u));
-    border-radius: 999px; background: var(--forest); color: #fff;
+    border-radius: 999px; background: var(--accent); color: #fff;
     display: grid; place-items: center;
     font: 500 calc(17.5 * var(--u))/1 Inter, sans-serif;
     transition: background-color .2s, transform .2s;
   }
-  .btn:hover { background: #0B5A39; transform: translateY(-1px); }
+  .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
   .n-zero {
     left: calc(-105 * var(--u)); top: calc(36 * var(--u));
     font-size: calc(30 * var(--u)); line-height: 1;
@@ -205,9 +199,9 @@
     background: var(--bg);
     color: var(--ink);
     overflow: hidden;
-    box-shadow: 0 30px 80px -20px rgba(8, 40, 24, .45);
+    box-shadow: 0 30px 80px -20px rgba(18, 32, 54, .45);
   }
-  .sheet::backdrop { background: rgba(16, 24, 18, .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .sheet::backdrop { background: rgba(20, 28, 42, .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   .sheet-in { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); }
   .sheet-media { position: relative; aspect-ratio: 3 / 5; max-height: calc(100dvh - 32px); background: var(--crumb); }
   .sheet-media img, .sheet-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -215,12 +209,12 @@
   .sheet-eyebrow {
     align-self: flex-start;
     padding: 7px 14px; border-radius: 999px;
-    background: var(--mint); color: var(--forest);
+    background: var(--wheat); color: var(--accent);
     font: 500 13.5px/1 Inter, sans-serif;
   }
   .sheet h2 { font: 700 clamp(30px, 3.4vw, 42px)/1.04 "Inter Tight", Inter, sans-serif; letter-spacing: -0.03em; }
   .sheet-desc { font: 400 17px/1.6 Inter, sans-serif; color: var(--sub); max-width: 40ch; }
-  .sheet-note { font: 600 26px/1 Caveat, cursive; color: var(--forest); transform: rotate(-3deg); transform-origin: left center; margin-top: 2px; }
+  .sheet-note { font: 600 26px/1 Caveat, cursive; color: var(--note); transform: rotate(-3deg); transform-origin: left center; margin-top: 2px; }
   .sheet-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
   .sheet-btn {
     height: 52px; padding: 0 24px; border-radius: 999px;
@@ -228,8 +222,8 @@
     font: 500 16px/1 Inter, sans-serif; cursor: pointer; border: none;
     transition: background-color .2s, transform .2s;
   }
-  .sheet-btn.primary { background: var(--forest); color: #fff; }
-  .sheet-btn.primary:hover { background: #0B5A39; transform: translateY(-1px); }
+  .sheet-btn.primary { background: var(--accent); color: #fff; }
+  .sheet-btn.primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
   .sheet-btn.ghost { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(16, 20, 16, .1); }
   .sheet-btn.ghost:hover { background: #fbfdf8; }
   .sheet-btn svg { width: 16px; height: 16px; }
@@ -243,7 +237,7 @@
   }
   .sheet-close:hover { transform: rotate(90deg); }
   .sheet-close svg { width: 16px; height: 16px; }
-  .sheet :focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
+  .sheet :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   @media (max-width: 680px) {
     .sheet { border-radius: 22px; overflow-y: auto; }
     .sheet-in { grid-template-columns: 1fr; }
@@ -264,12 +258,11 @@
       display: flex; flex-direction: column; align-items: center;
       padding: 0 0 48px;
     }
-    .nav, .login, .n-seen, .doodles { display: none; }
-    .logo { left: 18px; top: 20px; --u: .92px; }
-    .signup { left: auto; right: 16px; top: 16px; width: 100px; height: 38px; }
+    .n-seen, .doodles { display: none; }
+    .logo { top: 18px; --u: .9px; }
     .badge {
       position: relative; left: auto; top: auto;
-      margin-top: 88px; width: auto; height: 34px; padding: 0 16px;
+      margin-top: 86px; width: auto; height: 34px; padding: 0 16px;
       font-size: 14px;
     }
     h1 {
@@ -292,30 +285,24 @@
 <main class="frame" id="frame">
 
   <a class="logo" href="#" aria-label="Niantic Bay Sourdough home">
-    <svg viewBox="0 0 28 28" aria-hidden="true">
-      <!-- round boule with a leaf score -->
-      <ellipse cx="14" cy="15" rx="12" ry="10.5" fill="#08482D"/>
-      <path d="M8.6 18.6C10.4 12.6 14.6 9.2 20.2 8.4c-.6 5.8-4.6 9.6-11.6 10.2Z" fill="#DAE7C7"/>
-      <path d="M9.6 17.6c2.6-2.7 5.4-4.9 8.8-6.9" fill="none" stroke="#08482D" stroke-width="1.2" stroke-linecap="round"/>
+    <svg viewBox="0 0 46 46" aria-hidden="true">
+      <!-- a sourdough boule whose score is a wave, resting on the bay -->
+      <path d="M6 31.5C6 18.4 13.6 9.5 23 9.5S40 18.4 40 31.5c0 1.4-1.1 2.5-2.5 2.5h-29C7.1 34 6 32.9 6 31.5Z" fill="currentColor"/>
+      <path d="M12.5 22.6c2.6-2.4 5.2-2.4 7.8 0s5.2 2.4 7.8 0 4.2-2.2 6.4-.8" fill="none" stroke="#F3E2C4" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M15.5 27.8c1.8-1.6 3.6-1.6 5.4 0s3.6 1.6 5.4 0 3.2-1.5 4.8-.6" fill="none" stroke="#F3E2C4" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+      <path d="M3 39.5c3.3-2.4 6.7-2.4 10 0s6.7 2.4 10 0 6.7-2.4 10 0 6.7 2.4 10 0" fill="none" stroke="#C0602F" stroke-width="2.2" stroke-linecap="round"/>
     </svg>
-    <span>Niantic Bay</span>
+    <span class="logo-text">
+      <span class="logo-name">Niantic Bay</span>
+      <span class="logo-sub">SOURDOUGH</span>
+    </span>
   </a>
-
-  <nav class="nav" aria-label="Primary">
-    <a href="#">Menu</a>
-    <a href="#">Drops</a>
-    <a href="#">About</a>
-    <a href="#">Reviews</a>
-    <a href="#">Contact</a>
-  </nav>
-  <a class="pill login" href="#">Subscribe</a>
-  <a class="pill signup" href="#">Order now</a>
 
   <p class="badge">Small-batch organic sourdough</p>
 
   <h1><span class="l1">Organic Sourdough</span><span class="l2">Baked with Patience</span></h1>
 
-  <p class="sub">Hello! I'm Laura, and I bake sourdough bread with<br> wholesome organic ingredients, plus seasonal sweet<br> treats. Subscribe to hear about my next drop.</p>
+  <p class="sub">Hello! I'm Laura, and I bake sourdough bread with<br> wholesome organic ingredients, plus seasonal sweet<br> treats. Tap any bake below to see what's inside.</p>
 
   <div class="row" id="row" role="region" aria-roledescription="carousel" aria-label="This week's bakes. Drag or use arrow keys to browse." tabindex="0"></div>
   <ul class="sr-only" id="bake-list" aria-label="This week's bakes"></ul>
@@ -333,7 +320,7 @@
 
   <div class="cta">
     <svg class="ring" viewBox="0 0 190 74" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="0.75" y="0.75" width="188.5" height="72.5" rx="36.25" fill="none" stroke="#08482D" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>
+      <rect x="0.75" y="0.75" width="188.5" height="72.5" rx="36.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>
     </svg>
     <a class="btn" href="#">Order a Loaf</a>
     <div class="note n-zero" aria-hidden="true">Order early!</div>
@@ -387,7 +374,7 @@
   ];
 
   const ORDER_URL = 'https://www.hotplate.com/nianticbaysourdough/2192798f-f786-430f-be27-4a9d75c94595';
-  document.querySelectorAll('.signup, .btn').forEach(a => { a.href = ORDER_URL; a.target = '_blank'; a.rel = 'noopener'; });
+  document.querySelectorAll('.btn').forEach(a => { a.href = ORDER_URL; a.target = '_blank'; a.rel = 'noopener'; });
 
   const root  = document.documentElement;
   const frame = document.getElementById('frame');
@@ -680,9 +667,12 @@
     const $ = sel => document.querySelector(sel);
     const $$ = sel => Array.from(document.querySelectorAll(sel));
 
-    // Nav drops in
-    [$('.logo'), ...$$('.nav a'), $('.login'), $('.signup')].forEach((el, i) =>
-      anim(el, [{ opacity: 0, transform: `translateY(${-20 * k}px)` }, { opacity: 1, transform: 'none' }], 40 + i * 55, 650));
+    // Logo drops in (keeps its centring translateX)
+    anim($('.logo'), [
+      { opacity: 0, transform: `translateX(-50%) translateY(${-20 * k}px)` },
+      { opacity: 1, transform: 'translateX(-50%)' }
+    ], 60, 700);
+    anim($('.logo path:last-child'), [{ strokeDasharray: '0 60' }, { strokeDasharray: '60 0' }], 500, 900);
 
     // Badge pops
     anim($('.badge'), [
