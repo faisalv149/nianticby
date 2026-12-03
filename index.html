@@ -87,6 +87,7 @@
   }
   .ui :focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
   .ui :is(.more, .order):focus-visible { outline-offset: -3px; border-radius: 999px; }
+  .ui .more:focus-visible { outline-color: currentColor; outline-offset: -5px; }
 
   .head {
     position: absolute; left: calc(50 * var(--n)); right: calc(50 * var(--n));
@@ -158,12 +159,26 @@
   }
   .order:hover, .more:hover { opacity: 0.85; }
   .order, .more { white-space: nowrap; }
-  .actions { display: flex; align-items: center; }
-  .more {
+  .actions { display: flex; align-items: center; gap: calc(10 * var(--n)); }
+  /* Details: a bright frosted pill, text in a dark shade of the current bake's colour */
+  .ui .more {
     font: 600 calc(21 * var(--n))/1 Inter, sans-serif; letter-spacing: 0.2em;
-    padding: calc(10 * var(--n)) calc(16 * var(--n));
+    padding: calc(13 * var(--n)) calc(22 * var(--n)) calc(13 * var(--n)) calc(26 * var(--n));
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.9);
+    color: #4a3624; color: color-mix(in oklab, var(--cur, #E8D3B0) 30%, #2b1d12);
+    text-shadow: none;
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.72));
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+    box-shadow: 0 10px 28px rgba(80, 50, 20, 0.2), inset 0 1px 0 #fff;
+    transition: background 0.25s, transform 0.25s, box-shadow 0.25s, color 0.6s;
   }
-  .actions .sep { width: 1px; height: calc(18 * var(--n)); background: rgba(255, 255, 255, 0.7); }
+  .ui .more:hover {
+    opacity: 1; transform: translateY(-1px);
+    background: #fff;
+    box-shadow: 0 14px 34px rgba(80, 50, 20, 0.26), inset 0 1px 0 #fff;
+  }
+  .actions .sep { display: none; }
 
   /* ---------- Details panel (slides in from the right; bottom sheet on phones) ---------- */
   .stage { transition: transform 0.8s var(--ease); }
@@ -177,10 +192,21 @@
     --tone: color-mix(in oklab, var(--pbg) 38%, #2b1d12);
     position: fixed; inset: 20px 20px 20px auto; margin: 0;
     width: min(480px, 40vw); height: auto; max-width: none; max-height: none;
-    padding: 0; border: 0; border-radius: 28px; overflow: hidden;
-    background: #FFFBF5; color: #231a12;
-    box-shadow: 0 30px 80px rgba(60, 35, 15, 0.28);
-    text-shadow: none;
+    padding: 0; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 28px; overflow: hidden;
+    color: #231a12; text-shadow: none;
+    /* frosted glass: the bake's colour, word and pieces show through, blurred */
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.28)),
+      rgba(255, 251, 245, 0.3);
+    -webkit-backdrop-filter: blur(28px) saturate(1.5);
+    backdrop-filter: blur(28px) saturate(1.5);
+    box-shadow:
+      0 30px 80px rgba(60, 35, 15, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .panel { background: #FFFBF5; }
   }
   .panel::backdrop { background: rgba(40, 25, 10, 0.12); }
   .panel-in {
@@ -222,9 +248,9 @@
     font-variation-settings: "opsz" 72, "SOFT" 50; letter-spacing: -0.01em; text-wrap: balance;
   }
   .p-price { margin-top: 8px; font: 600 18px/1 Inter, sans-serif; color: var(--tone); }
-  .p-desc { margin-top: 14px; font: 400 15.5px/1.65 Inter, sans-serif; color: #5a4d40; }
+  .p-desc { margin-top: 14px; font: 400 15.5px/1.65 Inter, sans-serif; color: #43382d; }
   .p-desc:empty { display: none; }
-  .p-note { margin-top: 14px; font: 500 13px/1.4 Inter, sans-serif; color: #8a7b6c; }
+  .p-note { margin-top: 14px; font: 500 13px/1.4 Inter, sans-serif; color: #6b5d4f; }
   .p-actions { margin-top: 22px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .p-order {
     background: var(--tone); color: #fff; text-decoration: none;
@@ -233,7 +259,7 @@
   }
   .p-order:hover { filter: brightness(1.12); }
   .p-back {
-    background: none; border: 0; cursor: pointer; color: #5a4d40;
+    background: none; border: 0; cursor: pointer; color: #43382d;
     font: 500 15px/1 Inter, sans-serif; padding: 15px 10px;
     text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(90, 77, 64, 0.35);
   }
@@ -270,6 +296,8 @@
     .foot { bottom: 14px; width: calc(100vw - 130px); }
     .label { font-size: 13px; white-space: normal; }
     .order, .more { font-size: 13px; padding: 9px 9px; letter-spacing: 0.13em; }
+    .ui .more { font-size: 13px; letter-spacing: 0.13em; padding: 10px 14px 10px 16px; }
+    .actions { gap: 4px; }
     .actions .sep { height: 14px; }
     html.details-open .stage { transform: none; }
     .panel {
