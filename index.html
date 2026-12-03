@@ -383,25 +383,54 @@
   const phoneMQ = matchMedia('(max-width: 820px)');
 
   /* ---------- Carousel constants (units) ---------- */
-  const COUNT = BAKES.length, PITCH = 196, LOOP = COUNT * PITCH;
+  /* Convex "outside of a cylinder" curve: the centre card is biggest,
+     cards shrink and lean away towards the edges. */
+  const CARD_W = 230, CARD_W_DROP = 70;       // width = 230 − 70·d²  (230 centre → 160 at the edges)
+  const CARD_H = 380, CARD_H_DROP = 120;      // edge height = 380 − 120·q^1.6  (380 centre → 260 at the edges)
+  const GAP = 26;
+  const COUNT = BAKES.length, PITCH = CARD_W + GAP, LOOP = COUNT * PITCH;
   const AUTO = reduce ? 0 : 50;              // u / s, right → left
   const DECAY = 0.05;                         // velocity keeps 5% after one second
   const IMG_AR = 600 / 1000;                  // photo aspect (w / h)
   const RADIUS = 15;
+  const widthAt  = d => CARD_W - CARD_W_DROP * Math.min(d, 1.1) ** 2;
+  const heightAt = q => CARD_H - CARD_H_DROP * Math.pow(Math.min(q, 1.15), 1.6);
 
   /* ---------- Layout state ---------- */
-  let u = 1, W = 1440, C = 720, R = 706, CY = 687, OY = 480;
+  let u = 1, W = 1440, C = 720, R = 706, CY = 692, OY = 480;
+
+  /* As cards shrink they are drawn closer together so the gap stays ~26u everywhere:
+     integrate dx/dt = (width(x) + GAP) / PITCH once per layout into a lookup table. */
+  const MAP_STEP = 2;
+  let MAP = new Float32Array(0);
+  function buildMap() {
+    const n = Math.ceil(LOOP / 2 / MAP_STEP) + 2;
+    MAP = new Float32Array(n);
+    const slope = o => (widthAt(Math.abs(o) / R) + GAP) / PITCH;
+    let x = 0;
+    for (let i = 0; i < n; i++) {
+      MAP[i] = x;
+      const k1 = slope(x), k2 = slope(x + k1 * MAP_STEP / 2);
+      x += k2 * MAP_STEP;
+    }
+  }
+  function offsetFor(t) {
+    const a = Math.abs(t) / MAP_STEP, i = Math.min(MAP.length - 2, Math.floor(a));
+    const v = MAP[i] + (MAP[i + 1] - MAP[i]) * (a - i);
+    return t < 0 ? -v : v;
+  }
 
   function layout() {
     if (phoneMQ.matches) {
       const bw = row.clientWidth || innerWidth;
-      u = Math.min(bw / 640, 250 / 390);     // 640-unit scale, capped so the tallest card fits the 250px band
+      u = Math.min(bw / 640, 250 / 390);     // 640-unit scale, capped so the tallest (centre) card fits the 250px band
       W = bw / u; C = W / 2; R = C - 14;
-      OY = 0; CY = (250 / u) / 2 + 6;
+      OY = 0; CY = (250 / u) / 2;
     } else {
       u = frame.getBoundingClientRect().width / 1440;
-      W = 1440; C = 720; R = 706; OY = 480; CY = 687;
+      W = 1440; C = 720; R = 706; OY = 480; CY = 692;
     }
+    buildMap();
     row.style.setProperty('--cu', u + 'px');
   }
 
@@ -488,9 +517,9 @@
     for (let i = 0; i < COUNT; i++) {
       const c = cards[i];
       const t = mod(i * PITCH - s + LOOP / 2, LOOP) - LOOP / 2;
-      const x = C + t * (1 + 0.083 * (t / R) * (t / R));
+      const x = C + offsetFor(t);
       const d = Math.abs(x - C) / R;
-      const w = 170 + 48 * d * d;
+      const w = widthAt(d);
       const xl = x - w / 2, xr = x + w / 2;
       if (xr < -10 || xl > W + 10) {
         if (c.shown) { c.el.style.visibility = 'hidden'; c.shown = false; setPlaying(c, false); }
@@ -499,9 +528,9 @@
       if (!c.shown) { c.el.style.visibility = 'visible'; c.shown = true; setPlaying(c, true); }
 
       const ql = Math.abs(xl - C) / R, qr = Math.abs(xr - C) / R;
-      const hl = 280 + 92 * Math.pow(ql, 2.6);
-      const hr = 280 + 92 * Math.pow(qr, 2.6);
-      const cy = CY - 12 * d * d;
+      const hl = heightAt(ql);
+      const hr = heightAt(qr);
+      const cy = CY;
       const hMax = Math.max(hl, hr);
       const top = cy - hMax / 2;
 
