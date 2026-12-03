@@ -514,7 +514,8 @@
     document.getElementById('count-cur').textContent = pad(i + 1);
     const b = BAKES[i];
     root.style.setProperty('--cur', b.bg);
-    labelEl.textContent = b.name + ' · ';
+    // non-breaking spaces keep the last word and the price together when the label wraps
+    labelEl.textContent = b.name.replace(/ (\S+)$/, ' $1') + ' · ';
     const p = document.createElement('span');
     p.className = 'price';
     p.textContent = '$' + b.price;
