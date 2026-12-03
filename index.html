@@ -1,915 +1,653 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="pre">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Niantic Bay Sourdough — Organic Sourdough, Baked with Patience</title>
-<meta name="description" content="Sourdough bread made with wholesome organic ingredients, plus seasonal sourdough sweet treats. Order fresh bakes through Hotplate.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niantic Bay Sourdough · Organic sourdough, baked with patience</title>
+<meta name="description" content="Small-batch organic sourdough and seasonal sweet treats from Laura at Niantic Bay Sourdough.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,600&family=Inter+Tight:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<script>
-  // Hide the frame until fonts are ready so the entrance never plays on fallback type.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('pre');
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..700,0..100&family=Inter:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #FFF7EE;            /* warm cream */
-    --accent: #1E3A5C;        /* deep bay navy */
-    --accent-hover: #28507E;
-    --wheat: #F3E2C4;         /* badge / soft fills */
-    --note: #C0602F;          /* terracotta, hand-drawn notes */
-    --ink: #1F1A15;           /* crust-dark text */
-    --sub: #6E655C;
-    --crumb: #EADBC4;
-    --u: min(calc(100vw / 1440), calc(100vh / 1080));
+    --u: 1px;
+    --n: clamp(0.5px, min(100vw / 1440, 100vh / 900), 1.3px);
+    --fy: 0px;
+    --sq: 1;
+    --cur: #F4C7A8;
+    --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+    --io: cubic-bezier(0.65, 0, 0.35, 1);
+    --tshadow: 0 1px 6px rgba(90, 60, 30, 0.22);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: var(--bg); }
+  html, body { height: 100%; overflow: hidden; }
   body {
-    overflow: hidden;
-    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-    color: var(--ink);
+    background: var(--cur);
+    color: #fff;
+    font-family: Inter, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    touch-action: pan-y;
   }
-  a { color: inherit; text-decoration: none; }
-  html.pre .frame { visibility: hidden; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* ---------- Frame: 1440 × 1080, contained + centred ---------- */
+  /* ---------- Stage & slides ---------- */
+  .stage { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .slide { position: absolute; inset: 0; overflow: hidden; visibility: hidden; z-index: 0; }
+  .slide.is-current { visibility: visible; z-index: 2; }
+  .slide.is-next { visibility: visible; z-index: 1; }
   .frame {
     position: absolute;
-    left: calc((100vw - 1440 * var(--u)) / 2);
-    top: calc((100vh - 1080 * var(--u)) / 2);
-    width: calc(1440 * var(--u));
-    height: calc(1080 * var(--u));
-    overflow: hidden;
+    width: calc(1440 * var(--u)); height: calc(900 * var(--u));
+    left: calc(50% - 720 * var(--u));
+    top: calc(50% - 450 * var(--u) + var(--fy));
+  }
+  .layer { position: absolute; inset: 0; }
+  .slide.is-current .layer, .slide.is-next .layer { will-change: transform; }
+
+  .word {
+    position: absolute; left: 0; width: 100%;
+    text-align: center; white-space: nowrap; line-height: 1;
+    font-family: Fraunces, Georgia, serif; font-weight: 700;
+    font-variation-settings: "opsz" 144, "SOFT" 100;
+    color: #fff;
+  }
+  .sh {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(80, 50, 25, 0.24), transparent);
+    filter: blur(calc(4 * var(--u)));
+  }
+  .hero { position: absolute; }
+  .hero img { display: block; width: 100%; height: 100%; }
+  .hero.photo img {
+    object-fit: cover;
+    border-radius: 999px 999px calc(26 * var(--u)) calc(26 * var(--u));
+    border: calc(7 * var(--u)) solid #fff;
+    box-shadow: 0 calc(18 * var(--u)) calc(40 * var(--u)) rgba(80, 50, 25, 0.22);
+  }
+  .pc { position: absolute; }
+  .pc.mir { transform: scaleX(-1); }
+  .pc img {
+    display: block; width: 100%; height: 100%;
+    transform: rotate(var(--r));
+    animation: bob var(--d) ease-in-out var(--dl) infinite alternate;
+  }
+  .L-corner .pc { filter: blur(calc(9 * var(--u))); }
+  @keyframes bob {
+    from { transform: translateY(calc(-7 * var(--u))) rotate(calc(var(--r) - 3deg)); }
+    to   { transform: translateY(calc(7 * var(--u)))  rotate(calc(var(--r) + 3deg)); }
   }
 
-  /* ---------- Top bar ---------- */
-  /* Centred logo: loaf-on-the-bay mark + serif wordmark */
-  .logo {
-    position: absolute; z-index: 4;
-    left: 50%; top: calc(30 * var(--u));
-    transform: translateX(-50%);
-    display: flex; align-items: center; gap: calc(11 * var(--u));
-    color: var(--accent);
-    white-space: nowrap;
+  /* ---------- Fixed UI ---------- */
+  .ui { position: fixed; inset: 0; z-index: 10; pointer-events: none; text-shadow: var(--tshadow); }
+  .ui a, .ui button {
+    pointer-events: auto; background: none; border: 0; color: #fff;
+    font: inherit; cursor: pointer; text-decoration: none;
   }
-  .logo svg { width: calc(46 * var(--u)); height: calc(46 * var(--u)); flex: none; }
-  .logo-text { display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
+  .ui :focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
+
+  .head {
+    position: absolute; left: calc(50 * var(--n)); right: calc(50 * var(--n));
+    top: calc(26 * var(--n)); height: calc(50 * var(--n));
+    display: flex; align-items: center;
+  }
+  .logo { display: flex; align-items: center; gap: calc(11 * var(--n)); }
+  .logo svg { width: calc(46 * var(--n)); height: calc(46 * var(--n)); filter: drop-shadow(0 1px 4px rgba(90, 60, 30, 0.2)); }
+  .logo-text { display: flex; flex-direction: column; gap: calc(5 * var(--n)); }
   .logo-name {
-    font: 600 calc(27 * var(--u))/1 Fraunces, Georgia, serif;
-    font-variation-settings: "opsz" 72;
+    font: 600 calc(27 * var(--n))/1 Fraunces, Georgia, serif;
+    font-variation-settings: "opsz" 72, "SOFT" 50;
     letter-spacing: -0.015em;
   }
-  .logo-sub {
-    font: 500 calc(9.6 * var(--u))/1 Inter, sans-serif;
-    letter-spacing: .42em;
-    color: var(--note);
-    padding-left: calc(1 * var(--u));
-  }
+  .logo-sub { font: 600 calc(9.6 * var(--n))/1 Inter, sans-serif; letter-spacing: 0.42em; padding-left: calc(1 * var(--n)); }
 
-  /* ---------- Copy ---------- */
-  .badge {
-    position: absolute; z-index: 3;
-    left: calc(575 * var(--u)); top: calc(104 * var(--u));
-    width: calc(292 * var(--u)); height: calc(37 * var(--u));
-    border-radius: 999px; background: var(--wheat); color: var(--accent);
-    display: grid; place-items: center;
-    font: 500 calc(16.6 * var(--u))/1 Inter, sans-serif;
-    white-space: nowrap;
+  .dots { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; }
+  .dot { padding: calc(12 * var(--n)) calc(7 * var(--n)); display: grid; place-items: center; }
+  .dot i {
+    display: block; height: calc(9 * var(--n)); width: calc(9 * var(--n));
+    border-radius: 99px; background: #fff; opacity: 0.5;
+    box-shadow: 0 1px 5px rgba(90, 60, 30, 0.22);
+    transition: width 0.6s var(--io), opacity 0.3s;
   }
-  h1 {
-    position: absolute; z-index: 3; left: 0; right: 0;
-    top: calc(156 * var(--u));
-    text-align: center;
-    font: 700 calc(88 * var(--u))/calc(92 * var(--u)) "Inter Tight", Inter, sans-serif;
-    color: var(--ink);
-  }
-  h1 span { display: block; }
-  h1 .l1 { letter-spacing: -0.035em; }
-  h1 .l2 { letter-spacing: -0.022em; }
-  .sub {
-    position: absolute; z-index: 3; left: 0; right: 0;
-    top: calc(268 * var(--u));
-    text-align: center;
-    font: 400 calc(20.8 * var(--u))/calc(32 * var(--u)) Inter, sans-serif;
-    color: var(--sub);
-  }
+  .dot:hover i { opacity: 0.85; }
+  .dot[aria-current="true"] i { width: calc(34 * var(--n)); opacity: 1; }
 
-  /* ---------- Hand-drawn notes ---------- */
-  .note {
-    position: absolute; z-index: 5;
-    font: 600 calc(34 * var(--u))/calc(33 * var(--u)) Caveat, cursive;
-    color: var(--note);
-    transform-origin: 0 0;
-    white-space: nowrap;
+  .count {
+    margin-left: auto;
+    font: 500 calc(21 * var(--n))/1 Inter, sans-serif;
+    font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
+  }
+  .count b { font-weight: 600; }
+  .count span { opacity: 0.85; }
+
+  /* hover preview over each dot */
+  .peek {
+    position: absolute; left: 0; top: calc(90 * var(--n));
+    width: calc(150 * var(--n));
+    opacity: 0; translate: 0 calc(-8 * var(--n));
+    transition: opacity 0.22s, translate 0.3s var(--ease), left 0.35s var(--ease);
     pointer-events: none;
   }
-  .n-seen { left: calc(1212 * var(--u)); top: calc(205 * var(--u)); transform: rotate(16deg); }
-  .doodles {
-    position: absolute; inset: 0; z-index: 5;
-    width: 100%; height: 100%;
-    pointer-events: none; overflow: visible;
-  }
-  .stroke { fill: none; stroke: var(--note); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* ---------- Card row ---------- */
-  .row {
-    position: absolute; z-index: 1; left: 0;
-    top: calc(350 * var(--u));
-    width: 100%; height: calc(500 * var(--u));
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none; -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    outline: none;
-  }
-  .row.dragging { cursor: grabbing; }
-  .tag::after { content: " +"; opacity: .55; }
-  .row:focus-visible { outline: 2px dashed rgba(30, 58, 92, .35); outline-offset: -6px; border-radius: 12px; }
-  .card {
-    position: absolute; left: 0; top: 0;
-    background: var(--crumb);
-    contain: strict;
-    pointer-events: none;
-    will-change: transform, clip-path;
-    visibility: hidden;
-  }
-  .shot {
-    position: absolute; left: 0; top: 0;
-    width: 600px; height: 1000px;          /* 3:5 photo, scaled per card */
-    transform-origin: 0 0;
-    will-change: transform;
-    opacity: 0; transition: opacity .6s ease;
-    -webkit-user-drag: none;
-  }
-  .shot.on { opacity: 1; }
-  video.shot { object-fit: cover; }
-  .tag {
-    position: absolute; left: 0; top: 0;
-    height: calc(26 * var(--cu, 1px));
-    padding: 0 calc(10 * var(--cu, 1px));
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .74);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    color: var(--accent);
-    font: 500 calc(12.5 * var(--cu, 1px))/calc(26 * var(--cu, 1px)) Inter, sans-serif;
-    white-space: nowrap;
-  }
-
-  /* ---------- CTA ---------- */
-  .cta {
-    position: absolute; z-index: 4;
-    left: calc(626 * var(--u)); top: calc(912 * var(--u));
-    width: calc(190 * var(--u)); height: calc(74 * var(--u));
-  }
-  .ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--accent); }
-  .btn {
-    position: absolute;
-    left: calc(9 * var(--u)); top: calc(8 * var(--u));
-    width: calc(172 * var(--u)); height: calc(58 * var(--u));
-    border-radius: 999px; background: var(--accent); color: #fff;
+  .peek.on { opacity: 1; translate: 0 0; }
+  .peek { display: flex; flex-direction: column; align-items: center; }
+  .peek-card {
+    width: 100%; aspect-ratio: 1; border-radius: calc(20 * var(--n));
+    background: var(--pbg, #eee); overflow: hidden;
     display: grid; place-items: center;
-    font: 500 calc(17.5 * var(--u))/1 Inter, sans-serif;
-    transition: background-color .2s, transform .2s;
+    box-shadow: 0 0 0 calc(3 * var(--n)) #fff, 0 calc(14 * var(--n)) calc(34 * var(--n)) rgba(70, 45, 20, 0.28);
+    transition: background-color 0.3s;
   }
-  .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-  .n-zero {
-    left: calc(-105 * var(--u)); top: calc(36 * var(--u));
-    font-size: calc(30 * var(--u)); line-height: 1;
-    transform: rotate(24deg);
-  }
-  .zero-arrow {
-    position: absolute; z-index: 5;
-    left: calc(-110 * var(--u)); top: calc(-20 * var(--u));
-    width: calc(110 * var(--u)); height: calc(60 * var(--u));
-    overflow: visible; pointer-events: none;
+  .peek-card img { width: 86%; height: 86%; object-fit: contain; }
+  .peek-card img.photo { width: 100%; height: 100%; object-fit: cover; }
+  .peek-name {
+    margin-top: calc(10 * var(--n)); text-align: center; white-space: nowrap;
+    font: 600 calc(13.5 * var(--n))/1.25 Inter, sans-serif;
   }
 
-  /* ---------- Product popup ---------- */
-  html.modal-open, html.modal-open body { overflow: hidden; }
-  .sheet {
-    margin: auto; padding: 0; border: none;
-    width: min(880px, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
-    border-radius: 26px;
-    background: var(--bg);
-    color: var(--ink);
-    overflow: hidden;
-    box-shadow: 0 30px 80px -20px rgba(18, 32, 54, .45);
+  .foot {
+    position: absolute; left: 50%; bottom: calc(30 * var(--n)); transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--n));
   }
-  .sheet::backdrop { background: rgba(20, 28, 42, .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  .sheet-in { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
-  .sheet-media { position: relative; aspect-ratio: 4 / 5; max-height: calc(100dvh - 32px); background: var(--crumb); overflow: hidden; }
-  /* Swipeable gallery: one slide per photo/video, snapping */
-  .sheet-track {
-    position: absolute; inset: 0;
-    display: flex; overflow-x: auto; overflow-y: hidden;
-    scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-    scrollbar-width: none;
+  .label { font: 500 calc(17 * var(--n))/1.25 Inter, sans-serif; white-space: nowrap; text-align: center; }
+  .label .price { font-weight: 600; }
+  .order {
+    font: 600 calc(21 * var(--n))/1 Inter, sans-serif; letter-spacing: 0.2em;
+    padding: calc(10 * var(--n)) calc(16 * var(--n));
   }
-  .sheet-track::-webkit-scrollbar { display: none; }
-  .sheet-track > * {
-    flex: 0 0 100%; width: 100%; height: 100%;
-    object-fit: cover; display: block;
-    scroll-snap-align: start; scroll-snap-stop: always;
-    background: var(--crumb);
-    -webkit-user-drag: none; user-select: none;
-  }
-  .sheet-nav {
-    position: absolute; top: 50%; translate: 0 -50%;
-    width: 42px; height: 42px; border-radius: 50%; border: none; cursor: pointer;
-    background: rgba(255, 255, 255, .86); color: var(--ink);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    box-shadow: 0 6px 18px -8px rgba(18, 32, 54, .45);
+  .order:hover { opacity: 0.85; }
+
+  .arrow {
+    position: absolute; bottom: calc(30 * var(--n));
+    width: calc(52 * var(--n)); height: calc(52 * var(--n));
     display: grid; place-items: center;
-    transition: opacity .2s, transform .2s;
   }
-  .sheet-nav:hover:not(:disabled) { transform: scale(1.06); }
-  .sheet-nav:disabled { opacity: 0; pointer-events: none; }
-  .sheet-nav svg { width: 16px; height: 16px; }
-  .sheet-nav.prev { left: 14px; }
-  .sheet-nav.next { right: 14px; }
-  .sheet-nav[hidden], .sheet-dots[hidden], .sheet-count[hidden] { display: none; }
-  .sheet-dots {
-    position: absolute; left: 0; right: 0; bottom: 16px;
-    display: flex; justify-content: center; gap: 6px;
-  }
-  .sheet-dots button {
-    width: 7px; height: 7px; padding: 0; border: none; border-radius: 999px; cursor: pointer;
-    background: rgba(255, 255, 255, .6);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
-    transition: width .25s, background-color .25s;
-  }
-  .sheet-dots button[aria-current="true"] { width: 22px; background: #fff; }
-  .sheet-count {
-    position: absolute; top: 14px; left: 14px;
-    padding: 6px 10px; border-radius: 999px;
-    background: rgba(20, 28, 42, .55); color: #fff;
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    font: 500 12.5px/1 Inter, sans-serif; letter-spacing: .02em;
-  }
-  .sheet-body { position: relative; padding: 56px 48px 44px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
-  .sheet-eyebrow {
-    align-self: flex-start;
-    padding: 7px 14px; border-radius: 999px;
-    background: var(--wheat); color: var(--accent);
-    font: 500 13.5px/1 Inter, sans-serif;
-  }
-  .sheet h2 { font: 700 clamp(30px, 3.4vw, 42px)/1.04 "Inter Tight", Inter, sans-serif; letter-spacing: -0.03em; }
-  .sheet-desc { font: 400 17px/1.6 Inter, sans-serif; color: var(--sub); max-width: 40ch; }
-  .sheet-desc:empty { display: none; }
-  .sheet-price { font: 600 22px/1 "Inter Tight", Inter, sans-serif; color: var(--note); letter-spacing: -0.01em; margin-top: -4px; }
-  .sheet-note { font: 600 26px/1 Caveat, cursive; color: var(--note); transform: rotate(-3deg); transform-origin: left center; margin-top: 2px; }
-  .sheet-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-  .sheet-btn {
-    height: 52px; padding: 0 24px; border-radius: 999px;
-    display: inline-flex; align-items: center; gap: 10px;
-    font: 500 16px/1 Inter, sans-serif; cursor: pointer; border: none;
-    transition: background-color .2s, transform .2s;
-  }
-  .sheet-btn.primary { background: var(--accent); color: #fff; }
-  .sheet-btn.primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
-  .sheet-btn.ghost { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(16, 20, 16, .1); }
-  .sheet-btn.ghost:hover { background: #fbfdf8; }
-  .sheet-btn svg { width: 16px; height: 16px; }
-  .sheet-close {
-    position: absolute; top: 16px; right: 16px;
-    width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer;
-    background: #fff; color: var(--ink);
-    box-shadow: inset 0 0 0 1px rgba(16, 20, 16, .08);
-    display: grid; place-items: center;
-    transition: transform .2s;
-  }
-  .sheet-close:hover { transform: rotate(90deg); }
-  .sheet-close svg { width: 16px; height: 16px; }
-  .sheet :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  @media (max-width: 680px) {
-    .sheet { border-radius: 22px; overflow-y: auto; }
-    .sheet-in { grid-template-columns: 1fr; }
-    .sheet-media { aspect-ratio: 4 / 3; max-height: 44dvh; }
-    .sheet-body { padding: 26px 22px 24px; gap: 14px; }
-    .sheet-desc { font-size: 16px; }
-    .sheet-btn { flex: 1 1 auto; justify-content: center; }
+  .arrow.prev { left: calc(36 * var(--n)); }
+  .arrow.next { right: calc(36 * var(--n)); }
+  .arrow svg { width: calc(28 * var(--n)); height: calc(28 * var(--n)); filter: drop-shadow(0 1px 4px rgba(90, 60, 30, 0.22)); overflow: visible; }
+  .arrow path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .arrow:hover { opacity: 0.8; }
+
+  .pre .rise { opacity: 0; }
+
+  /* ---------- Tablet & phone ---------- */
+  @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+    :root { --n: 1px; --fy: 8px; --sq: 0.62; }
+    .head { left: 20px; right: 20px; top: 16px; height: 40px; }
+    .logo { gap: 8px; }
+    .logo svg { width: 34px; height: 34px; }
+    .logo-text { gap: 4px; }
+    .logo-name { font-size: 21px; }
+    .logo-sub { font-size: 7.6px; }
+    .count { font-size: 15px; }
+    .dots { top: 50px; }
+    .dot { padding: 10px 4.5px; }
+    .dot i { width: 7px; height: 7px; }
+    .dot[aria-current="true"] i { width: 24px; }
+    .peek { display: none; }
+    .foot { bottom: 14px; width: calc(100vw - 130px); }
+    .label { font-size: 13px; white-space: normal; }
+    .order { font-size: 15px; padding: 9px 14px; }
+    .arrow { width: 48px; height: 48px; bottom: 12px; }
+    .arrow.prev { left: 8px; }
+    .arrow.next { right: 8px; }
+    .arrow svg { width: 24px; height: 24px; }
   }
 
-  /* ---------- Phones ---------- */
-  @media (max-width: 820px) {
-    html, body { height: auto; }
-    body { overflow-x: hidden; overflow-y: auto; }
-    .frame {
-      --u: 1px;
-      position: relative; left: auto; top: auto;
-      width: 100%; height: auto; min-height: 100svh;
-      display: flex; flex-direction: column; align-items: center;
-      padding: 0 0 48px;
-    }
-    .n-seen, .doodles { display: none; }
-    .logo { top: 18px; --u: .9px; }
-    .badge {
-      position: relative; left: auto; top: auto;
-      margin-top: 86px; width: auto; height: 34px; padding: 0 16px;
-      font-size: 14px;
-    }
-    h1 {
-      position: relative; top: auto;
-      margin-top: 18px; padding: 0 16px;
-      font-size: clamp(34px, 9vw, 56px); line-height: 1.04;
-    }
-    .sub {
-      position: relative; top: auto;
-      margin-top: 14px; padding: 0 24px; max-width: 520px;
-      font-size: 16px; line-height: 24px;
-    }
-    .sub br { display: none; }
-    .row { position: relative; top: auto; height: 290px; margin-top: 20px; flex: none; }
-    .cta { position: relative; left: auto; top: auto; margin: 34px 0 0 72px; flex: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .pc img { animation: none; }
+    .dot i, .peek { transition: none; }
   }
 </style>
 </head>
 <body>
-<main class="frame" id="frame">
 
-  <a class="logo" href="#" aria-label="Niantic Bay Sourdough home">
-    <svg viewBox="0 0 46 46" aria-hidden="true">
-      <!-- a sourdough boule whose score is a wave, resting on the bay -->
-      <path d="M6 31.5C6 18.4 13.6 9.5 23 9.5S40 18.4 40 31.5c0 1.4-1.1 2.5-2.5 2.5h-29C7.1 34 6 32.9 6 31.5Z" fill="currentColor"/>
-      <path d="M12.5 22.6c2.6-2.4 5.2-2.4 7.8 0s5.2 2.4 7.8 0 4.2-2.2 6.4-.8" fill="none" stroke="#F3E2C4" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M15.5 27.8c1.8-1.6 3.6-1.6 5.4 0s3.6 1.6 5.4 0 3.2-1.5 4.8-.6" fill="none" stroke="#F3E2C4" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
-      <path d="M3 39.5c3.3-2.4 6.7-2.4 10 0s6.7 2.4 10 0 6.7-2.4 10 0 6.7 2.4 10 0" fill="none" stroke="#C0602F" stroke-width="2.2" stroke-linecap="round"/>
-    </svg>
-    <span class="logo-text">
-      <span class="logo-name">Niantic Bay</span>
-      <span class="logo-sub">SOURDOUGH</span>
-    </span>
-  </a>
+<main class="stage" id="stage" aria-roledescription="carousel" aria-label="This week's bakes"></main>
 
-  <p class="badge">Small-batch organic sourdough</p>
+<div class="ui">
+  <header class="head">
+    <a class="logo rise" href="#" aria-label="Niantic Bay Sourdough home">
+      <svg viewBox="0 0 46 46" aria-hidden="true">
+        <path d="M6 31.5C6 18.4 13.6 9.5 23 9.5S40 18.4 40 31.5c0 1.4-1.1 2.5-2.5 2.5h-29C7.1 34 6 32.9 6 31.5Z" fill="#fff"/>
+        <path d="M12.5 22.6c2.6-2.4 5.2-2.4 7.8 0s5.2 2.4 7.8 0 4.2-2.2 6.4-.8" fill="none" style="stroke: var(--cur); transition: stroke .5s" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M15.5 27.8c1.8-1.6 3.6-1.6 5.4 0s3.6 1.6 5.4 0 3.2-1.5 4.8-.6" fill="none" style="stroke: var(--cur); transition: stroke .5s" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+        <path d="M3 39.5c3.3-2.4 6.7-2.4 10 0s6.7 2.4 10 0 6.7-2.4 10 0 6.7 2.4 10 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span class="logo-text">
+        <span class="logo-name">Niantic Bay</span>
+        <span class="logo-sub">SOURDOUGH</span>
+      </span>
+    </a>
 
-  <h1><span class="l1">Baked with Patience</span></h1>
+    <nav class="dots rise" id="dots" aria-label="Choose a bake"></nav>
 
-  <p class="sub">Hello! I'm Laura. I bake organic sourdough and seasonal sweet treats.<br> Tap any bake below to see what's inside.</p>
+    <p class="count rise" aria-hidden="true"><b id="count-cur">01</b> <span>/ <span id="count-all">10</span></span></p>
+  </header>
 
-  <div class="row" id="row" role="region" aria-roledescription="carousel" aria-label="This week's bakes. Drag or use arrow keys to browse." tabindex="0"></div>
-  <ul class="sr-only" id="bake-list" aria-label="This week's bakes"></ul>
-
-  <!-- Doodles in frame units -->
-  <svg class="doodles" viewBox="0 0 1440 1080" preserveAspectRatio="none" aria-hidden="true">
-    <!-- "//" -->
-    <path class="stroke draw d-slash" pathLength="1" d="M262 254 C265 244 271 231 278 219"/>
-    <path class="stroke draw d-slash" pathLength="1" d="M279 258 C282 248 288 235 295 223"/>
-    <!-- curl: starts below the note, loops, lands on the cards -->
-    <path class="stroke draw d-seen" pathLength="1" d="M1268 319 C1292 335 1294 369 1262 375 C1238 380 1232 357 1250 351 C1270 345 1262 383 1222 411"/>
-    <path class="stroke draw d-seen-head" pathLength="1" d="M1236.9 409.2 L1222 411 L1228.8 397.6"/>
-  </svg>
-  <div class="note n-seen" aria-hidden="true">Fresh from<br>the oven</div>
-
-  <div class="cta">
-    <svg class="ring" viewBox="0 0 190 74" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="0.75" y="0.75" width="188.5" height="72.5" rx="36.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <a class="btn" href="#">Order a Loaf</a>
-    <div class="note n-zero" aria-hidden="true">Order early!</div>
-    <svg class="zero-arrow" viewBox="-110 -20 110 60" aria-hidden="true">
-      <path class="stroke draw d-zero" pathLength="1" d="M-78 27 C-66 5 -40 -1 -14 9"/>
-      <path class="stroke draw d-zero-head" pathLength="1" d="M-21.9 0 L-14 9 L-25.9 10.5"/>
-    </svg>
+  <div class="peek" id="peek" aria-hidden="true">
+    <div class="peek-card" id="peek-card"><img id="peek-img" alt=""></div>
+    <p class="peek-name" id="peek-name"></p>
   </div>
 
-</main>
+  <button class="arrow prev rise" id="prev" type="button" aria-label="Previous bake">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M24 14H4 M12 6l-8 8 8 8"/></svg>
+  </button>
 
-<dialog class="sheet" id="bake" aria-labelledby="bake-name">
-  <div class="sheet-in">
-    <div class="sheet-media">
-      <div class="sheet-track" id="bake-media" aria-label="Photos"></div>
-      <span class="sheet-count" id="bake-count" hidden></span>
-      <button class="sheet-nav prev" type="button" aria-label="Previous photo" hidden>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button class="sheet-nav next" type="button" aria-label="Next photo" hidden>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <div class="sheet-dots" id="bake-dots" hidden></div>
-    </div>
-    <div class="sheet-body">
-      <button class="sheet-close" type="button" data-close aria-label="Close">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </button>
-      <span class="sheet-eyebrow">Niantic Bay Sourdough</span>
-      <h2 id="bake-name"></h2>
-      <p class="sheet-price" id="bake-price"></p>
-      <p class="sheet-desc" id="bake-desc"></p>
-      <p class="sheet-note" aria-hidden="true">baked fresh for each drop ✿</p>
-      <div class="sheet-actions">
-        <a class="sheet-btn primary" id="bake-order" href="#" target="_blank" rel="noopener">
-          Order now
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <button class="sheet-btn ghost" type="button" data-close>Keep browsing</button>
-      </div>
-    </div>
+  <div class="foot rise">
+    <p class="label" id="label" aria-live="polite"></p>
+    <a class="order" id="order" target="_blank" rel="noopener">ORDER NOW</a>
   </div>
-</dialog>
+
+  <button class="arrow next rise" id="next" type="button" aria-label="Next bake">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20 M16 6l8 8-8 8"/></svg>
+  </button>
+</div>
 
 <script>
 (() => {
   'use strict';
 
-  /* ---------- Bakes: names, prices and descriptions from the Niantic Bay Hotplate menu ---------- */
-  // 6 photos + 4 looping videos (all 3:5). Videos sit between photos so motion is spread along the row.
-  // `tag` is the short label on the card; `desc` is empty where Hotplate has no description.
-  // `gallery` lists that item's Hotplate photo ids; the popup shows our photo/video first, then these.
-  const BAKES = [
-    { img: 'assets/cranberry-walnut.jpg', tag: 'Cranberry Orange', gallery: ['4e666995-9e81-4030-bea9-dbdaa3feaaea', '4f73bbaa-c153-4d9a-9b19-775b3a4ac750'], name: 'Cranberry Orange and Walnut', price: '$14.00',
-      desc: 'Organic flours mixed with just the right amount of cranberry orange and walnuts to make this sourdough perfectly blended and perfectly delicious' },
-    { video: 'assets/rustic-white.mp4', img: 'assets/rustic-white-poster.webp', tag: 'Rustic White', gallery: ['e44ee783-6e4d-423f-ab90-f64368afb2b7', 'c609c967-a613-494e-b675-01e08458588a'], name: 'Rustic White', price: '$12.00',
-      desc: 'Organic White Flour, organic sourdough starter, filtered water and sea salt makes a traditional white sourdough that has the perfect tang!' },
-    { img: 'assets/almond-scones.jpg', tag: 'Scones', gallery: ['1ab05b8f-7e1f-4e60-a465-266f6c7a91cf', '53e8481f-6dd6-4f8f-a235-26d1a106fdb3', 'ffb39dd8-d0af-4e57-9675-a0d237bfd4dc', '7be22001-c3fe-41cf-bab5-83f43f793b27'], name: 'Scone Varieties', price: '$14.00',
-      desc: "Our sourdough scones are tender, buttery and lightly tangy with a perfectly crisp golden edge. Each batch is offered in rotating seasonal and classic flavors. If you don't see your favorite, just ask. Package of four" },
-    { img: 'assets/everything-bagel.jpg', tag: 'Everything Bagel', gallery: ['518f0a55-801b-445d-b90f-22dd5197f73e', 'fb8e4db1-6a20-4027-bec9-81d041c73f5e'], name: 'Sandwich loaf, Everything but the bagel', price: '$13.00',
-      desc: 'Organic White Sourdough Bread dredged in organic everything bagel seasoning for a flavorful crispy topping' },
-    { video: 'assets/focaccia.mp4', img: 'assets/focaccia-poster.webp', tag: 'Focaccia', gallery: ['e640a9e7-57d7-4ff0-bda7-34ee49e364bc', '366508b8-af36-4973-86ae-0d028a525fed', '9dfd9ecd-1e8d-4603-93ca-76faa2625f2a'], name: 'Focaccia Varieties', price: '$17.00',
-      desc: 'Our sourdough focaccia is fermented for a deep flavor and a light, airy texture. Finished with olive oil and your choice of savory or sweet flavors. Perfect for sharing, dipping or on its own.' },
-    { img: 'assets/rosemary-garlic.jpg', tag: 'Garlic Rosemary', gallery: ['77519605-02d7-49c3-ac64-76a1404e9e10'], name: 'Garlic Rosemary', price: '$14.00',
-      desc: 'Loaded with roasted organic garlic and organic rosemary, perfect addition to any warm meal' },
-    { video: 'assets/maple-pecan-cinnamon-rolls.mp4', img: 'assets/maple-pecan-cinnamon-rolls-poster.webp', tag: 'Maple Pecan Rolls', gallery: ['750143e1-3a68-4b28-97ca-eefa0c35c735'], name: 'Maple Pecan Cinnamon rolls', price: '$15.00',
-      desc: 'Each roll is gooey, comforting and irresistibly aromatic. These are a true indulgence. Naturally leavened with sourdough starter, they have a tender, fluffy texture with a subtle tang. Package of 4' },
-    { img: 'assets/sesame-seeded.jpg', tag: 'Sunflower & Sesame', gallery: ['e6df6795-15c1-4a93-b07f-88ae118b00fb'], name: 'Sunflower and sesame', price: '$14.00',
-      desc: 'A hearty, whole grain bread with toasted organic sunflowers seeds and sesame seeds. Crispy with a nutty crunch, this loaf is perfect for sandwiches, toast, or enjoying warm with butter' },
-    { img: 'assets/blueberry.jpg', tag: 'Blueberry Lemon', gallery: ['9cd8b511-106f-47c0-9564-8f2903632817', 'e1c10bd2-27b2-472a-8b07-b1eb63d2f751'], name: 'Blueberry Lemon Boule', price: '$14.00',
-      desc: '' },
-    { video: 'assets/salted-chocolate-chip-cookies.mp4', img: 'assets/salted-chocolate-chip-cookies-poster.webp', tag: 'Salted Choc Chip', gallery: ['6d1dc852-5970-4683-abb5-7e6257e1d103'], name: 'Signature Salted Chocolate Chip Cookies', price: '$15.00',
-      desc: 'These are the ultimate decadent chocolate chip cookie with a touch of tang and sea salt. 2 oz each cookie' },
-  ];
-
   const ORDER_URL = 'https://www.hotplate.com/nianticbaysourdough/2192798f-f786-430f-be27-4a9d75c94595';
-  document.querySelectorAll('.btn').forEach(a => { a.href = ORDER_URL; a.target = '_blank'; a.rel = 'noopener'; });
 
-  const root  = document.documentElement;
-  const frame = document.getElementById('frame');
-  const row   = document.getElementById('row');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const phoneMQ = matchMedia('(max-width: 820px)');
+  /* One slide per bake. `slug` names the cut-outs in assets/v2 (made by tools/cut_sheets.py);
+     until those exist, the slide falls back to `photo`. */
+  const BAKES = [
+    { slug: 'cranberry', word: 'Cranberry', name: 'Cranberry Orange and Walnut',             price: 14, bg: '#F4C7A8', photo: 'assets/cranberry-walnut.jpg' },
+    { slug: 'rustic',    word: 'Rustic',    name: 'Rustic White',                            price: 12, bg: '#E8D3B0', photo: 'assets/rustic-white-poster.webp' },
+    { slug: 'scones',    word: 'Scones',    name: 'Scone Varieties',                         price: 14, bg: '#F1D4C4', photo: 'assets/almond-scones.jpg' },
+    { slug: 'bagel',     word: 'Bagel',     name: 'Sandwich loaf, Everything but the bagel', price: 13, bg: '#C9D6B3', photo: 'assets/everything-bagel.jpg' },
+    { slug: 'focaccia',  word: 'Focaccia',  name: 'Focaccia Varieties',                      price: 17, bg: '#BFD4A6', photo: 'assets/focaccia-poster.webp' },
+    { slug: 'garlic',    word: 'Garlic',    name: 'Garlic Rosemary',                         price: 14, bg: '#B9CFC2', photo: 'assets/rosemary-garlic.jpg' },
+    { slug: 'cinnamon',  word: 'Cinnamon',  name: 'Maple Pecan Cinnamon rolls',              price: 15, bg: '#EFC39A', photo: 'assets/maple-pecan-cinnamon-rolls-poster.webp' },
+    { slug: 'sunflower', word: 'Sunflower', name: 'Sunflower and sesame',                    price: 14, bg: '#F3DA8A', photo: 'assets/sesame-seeded.jpg' },
+    { slug: 'blueberry', word: 'Blueberry', name: 'Blueberry Lemon Boule',                   price: 14, bg: '#C3C6EA', photo: 'assets/blueberry.jpg' },
+    { slug: 'cookies',   word: 'Cookies',   name: 'Signature Salted Chocolate Chip Cookies', price: 15, bg: '#E9B9B5', photo: 'assets/salted-chocolate-chip-cookies-poster.webp' },
+  ];
+  const CUT = (slug, n) => `assets/v2/${slug}-${n}.webp`;
 
-  /* ---------- Carousel constants (units) ---------- */
-  /* Convex "outside of a cylinder" curve: the centre card is biggest,
-     cards shrink and lean away towards the edges. */
-  const CARD_W = 266, CARD_W_DROP = 81;       // width = 266 − 81·d²  (266 centre → 185 at the edges)
-  const CARD_H = 440, CARD_H_DROP = 140;      // edge height = 440 − 140·q^1.6  (440 centre → 300 at the edges)
-  const GAP = 26;
-  const COUNT = BAKES.length, PITCH = CARD_W + GAP, LOOP = COUNT * PITCH;
-  const AUTO = reduce ? 0 : 50;              // u / s, right → left
-  const DECAY = 0.05;                         // velocity keeps 5% after one second
-  const IMG_AR = 600 / 1000;                  // photo aspect (w / h)
-  const RADIUS = 15;
-  const widthAt  = d => CARD_W - CARD_W_DROP * Math.min(d, 1.1) ** 2;
-  const heightAt = q => CARD_H - CARD_H_DROP * Math.pow(Math.min(q, 1.15), 1.6);
+  /* Piece layouts on the 1440 x 900 frame: [item, x, y, box, rotation, mirror, layer].
+     Each piece is fitted inside a box x box square. Slides alternate A / B. */
+  const LAYOUTS = [
+    [
+      [2,  370, 165, 120,   0, 0, 'fruit'],
+      [3,  990, 210, 130,  10, 0, 'fruit'],
+      [1,  280, 470, 140,  -8, 0, 'fruit'],
+      [1, 1235, 445, 135,  15, 0, 'fruit'],
+      [2, 1005, 600, 120,  30, 0, 'fruit'],
+      [1,  -20, 585, 260,   0, 0, 'corner'],
+      [3, 1275,  30, 210,   0, 0, 'corner'],
+    ],
+    [
+      [1,  365, 160, 130, -12, 1, 'fruit'],
+      [2,  995, 205, 120,  20, 0, 'fruit'],
+      [3,  285, 465, 135,  10, 0, 'fruit'],
+      [2, 1240, 450, 130, -20, 1, 'fruit'],
+      [1, 1000, 595, 130, -10, 0, 'fruit'],
+      [3,  -15, 575, 250,   0, 0, 'corner'],
+      [2, 1280,  35, 200,  15, 0, 'corner'],
+    ],
+  ];
+  const SHADOWS = [[345, 650, 170, 24], [1305, 640, 160, 22], [1065, 760, 150, 22]];
+  const HERO = { cx: 720, bottom: 708, maxW: 520, maxH: 540, mMaxW: 420, mMaxH: 460 };
+  const PHOTO = { w: 330, h: 440, mw: 300, mh: 400 };
 
-  /* ---------- Layout state ---------- */
-  let u = 1, W = 1440, C = 720, R = 706, CY = 600, OY = 350;
+  const LAYER_NAMES = ['word', 'shadow', 'hero', 'fruit', 'corner'];
+  const FACTORS = [0.40, 0.30, 0.15, 0.55, 0.75];
+  const CT = [0, 0.031, 0.134, 0.206, 0.278, 0.34, 0.412, 0.485, 0.546, 0.583, 0.62, 0.69, 0.79, 0.85, 0.93, 1];
+  const CC = [0, 0.006, 0.012, 0.023, 0.047, 0.07, 0.105, 0.158, 0.246, 0.55, 0.825, 0.9, 0.94, 0.956, 0.975, 1];
+  const DUR = 970, AUTO_MS = 2600, IDLE_MS = 6000;
 
-  /* As cards shrink they are drawn closer together so the gap stays ~26u everywhere:
-     integrate dx/dt = (width(x) + GAP) / PITCH once per layout into a lookup table. */
-  const MAP_STEP = 2;
-  let MAP = new Float32Array(0);
-  function buildMap() {
-    const n = Math.ceil(LOOP / 2 / MAP_STEP) + 2;
-    MAP = new Float32Array(n);
-    const slope = o => (widthAt(Math.abs(o) / R) + GAP) / PITCH;
-    let x = 0;
-    for (let i = 0; i < n; i++) {
-      MAP[i] = x;
-      const k1 = slope(x), k2 = slope(x + k1 * MAP_STEP / 2);
-      x += k2 * MAP_STEP;
-    }
-  }
-  function offsetFor(t) {
-    const a = Math.abs(t) / MAP_STEP, i = Math.min(MAP.length - 2, Math.floor(a));
-    const v = MAP[i] + (MAP[i + 1] - MAP[i]) * (a - i);
-    return t < 0 ? -v : v;
-  }
+  const root = document.documentElement;
+  const stage = document.getElementById('stage');
+  const dotsEl = document.getElementById('dots');
+  const peek = document.getElementById('peek');
+  const mqMobile = matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)');
+  const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const N = BAKES.length;
+  const pad = (n) => String(n).padStart(2, '0');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-  function layout() {
-    if (phoneMQ.matches) {
-      const bw = row.clientWidth || innerWidth;
-      u = Math.min(bw / 640, 290 / 450);     // 640-unit scale, capped so the tallest (centre) card fits the 290px band
-      W = bw / u; C = W / 2; R = C - 14;
-      OY = 0; CY = (290 / u) / 2;
-    } else {
-      u = frame.getBoundingClientRect().width / 1440;
-      W = 1440; C = 720; R = 706; OY = 350; CY = 600;
-    }
-    buildMap();
-    row.style.setProperty('--cu', u + 'px');
-  }
+  let U = 1, cur = 0, busy = false, lastUser = -Infinity;
+  let manifest = {};
+  let CAP = 0.7, BASE = 0.9;     // Fraunces cap height and baseline, in em (measured once fonts load)
+  const slides = [];
 
-  /* ---------- Build cards ---------- */
-  const list = document.getElementById('bake-list');
-  BAKES.forEach(b => {
-    const li = document.createElement('li');
-    li.textContent = [b.name, b.price, b.desc].filter(Boolean).join(' · ');
-    list.appendChild(li);
-  });
+  document.getElementById('order').href = ORDER_URL;
+  document.getElementById('count-all').textContent = pad(N);
 
-  const cards = [];
-  for (let i = 0; i < COUNT; i++) {
-    const b = BAKES[i % BAKES.length];
-    const el = document.createElement('div');
-    el.className = 'card';
-    el.setAttribute('aria-hidden', 'true');
-    let img;
-    if (b.video && !reduce) {
-      // Looping clip; its poster shows until the first frame is ready.
-      img = document.createElement('video');
-      img.muted = true; img.defaultMuted = true;
-      img.loop = true; img.playsInline = true; img.autoplay = true;
-      ['muted', 'playsinline', 'autoplay', 'loop', 'disablepictureinpicture', 'disableremoteplayback']
-        .forEach(a => img.setAttribute(a, ''));
-      img.preload = 'auto';
-      img.poster = b.img;
-      img.src = b.video;
-      const pre = new Image();
-      pre.onload = () => img.classList.add('on');
-      pre.src = b.img;
-      img.addEventListener('loadeddata', () => img.classList.add('on'), { once: true });
-    } else {
-      img = document.createElement('img');
-      img.alt = '';
-      img.decoding = 'async';
-      img.draggable = false;
-      img.addEventListener('load', () => img.classList.add('on'), { once: true });
-      img.src = b.img;
-      if (img.complete && img.naturalWidth) img.classList.add('on');
-    }
-    img.className = 'shot';
-    const tag = document.createElement('span');
-    tag.className = 'tag';
-    tag.textContent = b.tag;
-    el.append(img, tag);
-    row.appendChild(el);
-    cards.push({ el, img, tag, isVideo: img.tagName === 'VIDEO', phase: i * 1.7, shown: false });
+  /* ---------- Scale ---------- */
+  function setScale() {
+    const w = innerWidth, h = innerHeight;
+    U = mqMobile.matches ? Math.min(w / 560, (h - 200) / 620) : Math.min(w / 1440, h / 900);
+    root.style.setProperty('--u', U + 'px');
   }
 
-  // Only play clips while their card is on screen.
-  const setPlaying = (c, on) => {
-    if (!c.isVideo) return;
-    if (on) { const p = c.img.play(); if (p) p.catch(() => {}); }
-    else c.img.pause();
-  };
+  /* ---------- Giant word ---------- */
+  const meter = document.createElement('div');
+  meter.className = 'word';
+  meter.style.cssText = 'position:absolute;left:-9999px;top:0;width:auto;font-size:100px;visibility:hidden';
+  const meterText = document.createElement('span');
+  const meterBase = document.createElement('span');
+  meterBase.style.cssText = 'display:inline-block;width:0;height:0';
+  meter.append(meterText, meterBase);
+  document.body.append(meter);
 
-  /* ---------- Geometry ---------- */
-  const f = n => Math.round(n * 10) / 10;
-  const mod = (a, n) => ((a % n) + n) % n;
-
-  function roundedQuad(pts, r) {
-    const K = 0.5523;
-    let d = '';
-    for (let i = 0; i < 4; i++) {
-      const P = pts[i], A = pts[(i + 3) % 4], B = pts[(i + 1) % 4];
-      const ax = A[0] - P[0], ay = A[1] - P[1], la = Math.hypot(ax, ay) || 1;
-      const bx = B[0] - P[0], by = B[1] - P[1], lb = Math.hypot(bx, by) || 1;
-      const ra = Math.min(r, la / 2), rb = Math.min(r, lb / 2);
-      const x1 = P[0] + ax / la * ra, y1 = P[1] + ay / la * ra;
-      const x2 = P[0] + bx / lb * rb, y2 = P[1] + by / lb * rb;
-      d += (i ? 'L' : 'M') + f(x1) + ' ' + f(y1) +
-           'C' + f(x1 + (P[0] - x1) * K) + ' ' + f(y1 + (P[1] - y1) * K) + ' ' +
-                 f(x2 + (P[0] - x2) * K) + ' ' + f(y2 + (P[1] - y2) * K) + ' ' +
-                 f(x2) + ' ' + f(y2);
-    }
-    return d + 'Z';
+  function measureFont() {
+    meterText.textContent = 'H';
+    meter.style.letterSpacing = '0';
+    BASE = (meterBase.getBoundingClientRect().top - meter.getBoundingClientRect().top) / 100;
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = '700 100px Fraunces';
+    const m = ctx.measureText('H');
+    if (m.actualBoundingBoxAscent) CAP = m.actualBoundingBoxAscent / 100;
   }
-
-  let s = 0;            // scroll offset (units); grows → cards move left
-  let vel = 0;          // fling velocity on top of AUTO (u/s)
-
-  function render(time) {
-    for (let i = 0; i < COUNT; i++) {
-      const c = cards[i];
-      const t = mod(i * PITCH - s + LOOP / 2, LOOP) - LOOP / 2;
-      const x = C + offsetFor(t);
-      const d = Math.abs(x - C) / R;
-      const w = widthAt(d);
-      const xl = x - w / 2, xr = x + w / 2;
-      if (xr < -10 || xl > W + 10) {
-        if (c.shown) { c.el.style.visibility = 'hidden'; c.shown = false; setPlaying(c, false); }
-        continue;
+  function inkWidth(word, ls) {        // width at 100px, trailing tracking removed
+    meterText.textContent = word;
+    meter.style.letterSpacing = ls + 'em';
+    return meterText.getBoundingClientRect().width - ls * 100;
+  }
+  function layoutWords() {
+    slides.forEach(placeHero);
+    const mobile = mqMobile.matches;
+    const fit = mobile ? Math.min(1440, innerWidth / U) * 0.92 : 1400;
+    const limit = mobile ? fit : 1330;
+    for (const s of slides) {
+      let F = 445, ls = 0.005;
+      if (inkWidth(s.bake.word, ls) * F / 100 > limit) {
+        ls = -0.035;
+        F = Math.min(445, fit * 100 / inkWidth(s.bake.word, ls));
       }
-      if (!c.shown) { c.el.style.visibility = 'visible'; c.shown = true; setPlaying(c, true); }
-
-      const ql = Math.abs(xl - C) / R, qr = Math.abs(xr - C) / R;
-      const hl = heightAt(ql);
-      const hr = heightAt(qr);
-      const cy = CY;
-      const hMax = Math.max(hl, hr);
-      const top = cy - hMax / 2;
-
-      // px, relative to the card's bounding box
-      const bw = w * u, bh = hMax * u;
-      const tl = (cy - hl / 2 - top) * u, bl = (cy + hl / 2 - top) * u;
-      const tr = (cy - hr / 2 - top) * u, br = (cy + hr / 2 - top) * u;
-
-      // Hit box (px, relative to the row) for click → popup
-      c.x0 = xl * u; c.x1 = xr * u; c.y0 = (top - OY) * u; c.y1 = c.y0 + bh; c.cx = x;
-
-      const st = c.el.style;
-      st.width = f(bw) + 'px';
-      st.height = f(bh) + 'px';
-      st.transform = 'translate3d(' + f(xl * u) + 'px,' + f((top - OY) * u) + 'px,0)';
-      st.clipPath = "path('" + roundedQuad([[0, tl], [bw, tr], [bw, br], [0, bl]], RADIUS * u) + "')";
-
-      // Cover-fit the photo, with a slow "breathing" push-in so each card feels alive
-      const breathe = reduce ? 1 : 1.03 + 0.03 * Math.sin(time / 2600 + c.phase);
-      const ih = Math.max(bh, bw / IMG_AR) * breathe, iw = ih * IMG_AR;
-      c.img.style.transform = 'translate3d(' + f((bw - iw) / 2) + 'px,' + f((bh - ih) / 2) + 'px,0) scale(' + (ih / 1000).toFixed(5) + ')';
-
-      // Name tag at bottom-left, following the slanted bottom edge
-      const pad = 12 * u, th = 26 * u;
-      const k = Math.min(1, (pad + 20 * u) / bw);
-      const bottom = bl + (br - bl) * k;
-      c.tag.style.transform = 'translate3d(' + f(pad) + 'px,' + f(bottom - pad - th) + 'px,0)';
+      const baseline = 403.5 + CAP * F / 2;
+      s.word.style.fontSize = `calc(${F.toFixed(2)} * var(--u))`;
+      s.word.style.letterSpacing = ls + 'em';
+      s.word.style.top = `calc(${(baseline - BASE * F).toFixed(2)} * var(--u))`;
     }
   }
 
-  /* ---------- Clock (time-based, Web Animations) ---------- */
-  let clock = null;
-  try { clock = root.animate(null, { duration: 1e9 }); } catch (e) {}
-  const now = () => (clock && clock.currentTime != null ? +clock.currentTime : performance.now());
-
-  /* ---------- Drag / fling ---------- */
-  let dragging = false, lastX = 0, samples = [], pid = null;
-  let downX = 0, downT = 0, moved = false;
-
-  row.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    dragging = true; pid = e.pointerId;
-    downX = e.clientX; downT = performance.now(); moved = false;
-    lastX = e.clientX; vel = 0;
-    samples = [{ t: performance.now(), x: e.clientX }];
-    try { row.setPointerCapture(pid); } catch (err) {}
-    row.classList.add('dragging');
-    if (e.pointerType === 'mouse') e.preventDefault();
-  });
-  row.addEventListener('pointermove', e => {
-    if (!dragging || e.pointerId !== pid) return;
-    const dx = e.clientX - lastX;
-    lastX = e.clientX;
-    if (Math.abs(e.clientX - downX) > 6) moved = true;
-    s -= dx / u;                              // 1:1 with the pointer
-    const t = performance.now();
-    samples.push({ t, x: e.clientX });
-    while (samples.length > 2 && t - samples[0].t > 100) samples.shift();
-  });
-  const endDrag = e => {
-    if (!dragging || (e && e.pointerId !== pid)) return;
-    dragging = false;
-    row.classList.remove('dragging');
-    const a = samples[0], b = samples[samples.length - 1];
-    const dt = (b.t - a.t) / 1000;
-    if (dt > 0 && performance.now() - b.t < 80) {
-      const fingerV = -((b.x - a.x) / u) / dt;          // ds/dt the finger was producing
-      vel = Math.max(-4000, Math.min(4000, fingerV)) - AUTO;
-    } else vel = -AUTO;                                  // released while still → resume from rest
-    // A tap (no drag) opens that bake's popup
-    if (e && e.type === 'pointerup' && !moved && performance.now() - downT < 500) {
-      const r = row.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      const hit = cards.find(c => c.shown && x >= c.x0 && x <= c.x1 && y >= c.y0 && y <= c.y1);
-      if (hit) { vel = 0; openBake(cards.indexOf(hit)); }
-    }
+  /* ---------- Build ---------- */
+  const box = (el, x, y, w, h) => {
+    el.style.left = `calc(${x} * var(--u))`;  el.style.top = `calc(${y} * var(--u))`;
+    el.style.width = `calc(${w} * var(--u))`; el.style.height = `calc(${h} * var(--u))`;
   };
-  row.addEventListener('pointerup', endDrag);
-  row.addEventListener('pointercancel', endDrag);
-  row.addEventListener('lostpointercapture', endDrag);
+  // Like box(), but the centre is pulled towards the middle by --sq (1 on desktop, less on phones),
+  // so the side pieces stay in view on a narrow screen.
+  const boxSq = (el, x, y, w, h) => {
+    box(el, x, y, w, h);
+    el.style.left = `calc((720 + ${x + w / 2 - 720} * var(--sq) - ${w / 2}) * var(--u))`;
+  };
+  const lazyImg = (src) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; im.dataset.src = src; return im; };
 
-  row.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') { vel += 420; e.preventDefault(); }
-    else if (e.key === 'ArrowLeft') { vel -= 420; e.preventDefault(); }
-    else if (e.key === 'Enter' || e.key === ' ') {
-      // open the card nearest the centre
-      let best = null;
-      cards.forEach(c => { if (c.shown && (!best || Math.abs(c.cx - C) < Math.abs(best.cx - C))) best = c; });
-      if (best) { e.preventDefault(); openBake(cards.indexOf(best)); }
-    }
-  });
-
-  /* ---------- Product popup ---------- */
-  const dlg = document.getElementById('bake');
-  const dlgMedia = document.getElementById('bake-media');
-  const dlgDots = document.getElementById('bake-dots');
-  const dlgCount = document.getElementById('bake-count');
-  const navPrev = dlg.querySelector('.sheet-nav.prev');
-  const navNext = dlg.querySelector('.sheet-nav.next');
-  let modalOpen = false;
-
-  // Hotplate's own photos, served from its image CDN as 4:5 crops in modern formats
-  const HOTPLATE_IMG = id => `https://2g5xmdu6hp.ucarecd.net/${id}/-/scale_crop/1000x1250/center/-/format/auto/-/quality/smart/`;
-
-  /* Gallery: swipe / arrows / dots / arrow keys */
-  let slideCount = 1;
-  const slideIndex = () => Math.round(dlgMedia.scrollLeft / Math.max(1, dlgMedia.clientWidth));
-  function goSlide(i) {
-    i = Math.max(0, Math.min(slideCount - 1, i));
-    dlgMedia.scrollTo({ left: i * dlgMedia.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
-  }
-  function syncSlides() {
-    const i = slideIndex();
-    [...dlgDots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
-    dlgCount.textContent = (i + 1) + ' / ' + slideCount;
-    navPrev.disabled = i === 0;
-    navNext.disabled = i === slideCount - 1;
-    // only the visible slide's video plays
-    [...dlgMedia.children].forEach((el, k) => {
-      if (el.tagName !== 'VIDEO') return;
-      if (k === i) { const p = el.play(); if (p) p.catch(() => {}); } else el.pause();
+  function buildSlide(bake, i) {
+    const el = document.createElement('section');
+    el.className = 'slide';
+    el.style.background = bake.bg;
+    el.setAttribute('aria-roledescription', 'slide');
+    el.setAttribute('aria-label', `${i + 1} of ${N}: ${bake.name}`);
+    const frame = document.createElement('div');
+    frame.className = 'frame';
+    const layers = LAYER_NAMES.map((name) => {
+      const l = document.createElement('div');
+      l.className = 'layer L-' + name;
+      frame.append(l);
+      return l;
     });
-  }
-  function buildSlides(n) {
-    slideCount = n;
-    const multi = n > 1;
-    dlgDots.replaceChildren(...Array.from({ length: n }, (_, k) => {
-      const d = document.createElement('button');
-      d.type = 'button';
-      d.setAttribute('aria-label', 'Show photo ' + (k + 1) + ' of ' + n);
-      d.addEventListener('click', () => goSlide(k));
-      return d;
-    }));
-    dlgDots.hidden = navPrev.hidden = navNext.hidden = dlgCount.hidden = !multi;
-    dlgMedia.scrollTo({ left: 0, behavior: 'instant' });
-    syncSlides();
-  }
-  let scrollRaf = 0;
-  dlgMedia.addEventListener('scroll', () => { cancelAnimationFrame(scrollRaf); scrollRaf = requestAnimationFrame(syncSlides); }, { passive: true });
-  navPrev.addEventListener('click', () => goSlide(slideIndex() - 1));
-  navNext.addEventListener('click', () => goSlide(slideIndex() + 1));
-  dlg.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft')  { goSlide(slideIndex() - 1); e.preventDefault(); }
-    if (e.key === 'ArrowRight') { goSlide(slideIndex() + 1); e.preventDefault(); }
-  });
-  // mouse users can drag the gallery too (touch already swipes natively)
-  let gDrag = null;
-  dlgMedia.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse' || slideCount < 2) return;
-    gDrag = { x: e.clientX, left: dlgMedia.scrollLeft, start: slideIndex() };
-    dlgMedia.style.scrollSnapType = 'none';
-    dlgMedia.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  });
-  dlgMedia.addEventListener('pointermove', e => { if (gDrag) dlgMedia.scrollLeft = gDrag.left - (e.clientX - gDrag.x); });
-  const endGDrag = e => {
-    if (!gDrag) return;
-    const dx = e.clientX - gDrag.x, start = gDrag.start;
-    gDrag = null;
-    dlgMedia.style.scrollSnapType = '';
-    goSlide(Math.abs(dx) > 40 ? start + (dx < 0 ? 1 : -1) : start);
-  };
-  dlgMedia.addEventListener('pointerup', endGDrag);
-  dlgMedia.addEventListener('pointercancel', endGDrag);
+    el.append(frame);
 
-  function openBake(i) {
-    const b = BAKES[i % BAKES.length];
-    document.getElementById('bake-name').textContent = b.name;
-    document.getElementById('bake-desc').textContent = b.desc;
-    document.getElementById('bake-price').textContent = b.price || '';
-    document.getElementById('bake-order').href = ORDER_URL;
-    let m;
-    if (b.video && !reduce) {
-      m = document.createElement('video');
-      m.muted = true; m.loop = true; m.playsInline = true; m.autoplay = true;
-      m.setAttribute('playsinline', ''); m.setAttribute('muted', '');
-      m.poster = b.img; m.src = b.video;
+    const word = document.createElement('div');
+    word.className = 'word';
+    word.textContent = bake.word;
+    word.setAttribute('aria-hidden', 'true');
+    layers[0].append(word);
+
+    const sizes = manifest[bake.slug];
+    const cut = Array.isArray(sizes) && sizes[0];
+    const imgs = [];
+
+    // hero (sized in layout(), since phones use a smaller one)
+    const hero = document.createElement('div');
+    hero.className = cut ? 'hero' : 'hero photo';
+    hero.append(lazyImg(cut ? CUT(bake.slug, 0) : bake.photo));
+    hero.firstChild.alt = bake.name;
+    layers[2].append(hero);
+    imgs.push(hero.firstChild);
+
+    // floor shadows
+    const shadowAt = (cx, cy, w, h) => {
+      const s = document.createElement('div');
+      s.className = 'sh';
+      boxSq(s, cx - w / 2, cy - h / 2, w, h);
+      layers[1].append(s);
+      return s;
+    };
+    const heroShadow = shadowAt(HERO.cx, HERO.bottom + 2, 300, 32);
+
+    // ingredient pieces
+    if (cut) {
+      for (const s of SHADOWS) shadowAt(...s);
+      for (const [item, x, y, size, rot, mir, layer] of LAYOUTS[i % 2]) {
+        const dims = sizes[item];
+        if (!dims) continue;
+        const k = size / Math.max(dims[0], dims[1]);
+        const w = dims[0] * k, h = dims[1] * k;
+        const pc = document.createElement('div');
+        pc.className = 'pc' + (mir ? ' mir' : '');
+        boxSq(pc, x + (size - w) / 2, y + (size - h) / 2, w, h);
+        const im = lazyImg(CUT(bake.slug, item));
+        im.style.setProperty('--r', rot + 'deg');
+        im.style.setProperty('--d', rand(3.2, 5).toFixed(2) + 's');
+        im.style.setProperty('--dl', (-rand(0, 4)).toFixed(2) + 's');
+        pc.append(im);
+        layers[layer === 'corner' ? 4 : 3].append(pc);
+        imgs.push(im);
+      }
+    }
+
+    stage.append(el);
+    return {
+      el, layers, word, imgs, bake, hero, heroShadow,
+      ar: cut ? sizes[0][0] / sizes[0][1] : 0,
+      thumb: cut ? CUT(bake.slug, 0) : bake.photo, cut: !!cut,
+    };
+  }
+
+  function placeHero(s) {
+    const m = mqMobile.matches;
+    let w, h;
+    if (s.cut) {
+      w = Math.min(m ? HERO.mMaxW : HERO.maxW, (m ? HERO.mMaxH : HERO.maxH) * s.ar);
+      h = w / s.ar;
     } else {
-      m = document.createElement('img');
-      m.src = b.img; m.alt = b.name;
+      w = m ? PHOTO.mw : PHOTO.w;
+      h = m ? PHOTO.mh : PHOTO.h;
     }
-    m.draggable = false;
-    const extra = (b.gallery || []).map((id, k) => {
-      const im = document.createElement('img');
-      im.src = HOTPLATE_IMG(id);
-      im.alt = b.name + ', photo ' + (k + 2);
-      im.decoding = 'async';
-      im.draggable = false;
-      return im;
+    box(s.hero, HERO.cx - w / 2, HERO.bottom - h, w, h);
+    s.heroShadow.style.left = `calc(${HERO.cx - w * 0.43} * var(--u))`;
+    s.heroShadow.style.width = `calc(${w * 0.86} * var(--u))`;
+  }
+
+  function prime(i) {
+    for (const im of slides[(i + N) % N].imgs) if (!im.src) im.src = im.dataset.src;
+  }
+
+  /* ---------- Dots + hover preview ---------- */
+  const dots = BAKES.map((b, i) => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'dot';
+    d.setAttribute('aria-label', `${b.name}, $${b.price}`);
+    d.innerHTML = '<i></i>';
+    d.addEventListener('click', () => { user(); const from = target(); go(i, i > from ? 1 : -1, true); });
+    d.addEventListener('mouseenter', () => showPeek(i, d));
+    d.addEventListener('focus', () => { if (d.matches(':focus-visible')) showPeek(i, d); });
+    dotsEl.append(d);
+    return d;
+  });
+  dotsEl.addEventListener('mouseleave', () => peek.classList.remove('on'));
+  dotsEl.addEventListener('focusout', (e) => { if (!dotsEl.contains(e.relatedTarget)) peek.classList.remove('on'); });
+
+  const peekImg = document.getElementById('peek-img');
+  const peekCard = document.getElementById('peek-card');
+  function showPeek(i, dot) {
+    const s = slides[i];
+    if (!s) return;
+    peekImg.className = s.cut ? '' : 'photo';
+    peekImg.src = s.thumb;
+    peekCard.style.setProperty('--pbg', s.bake.bg);
+    document.getElementById('peek-name').textContent = `${s.bake.name} · $${s.bake.price}`;
+    const r = dot.getBoundingClientRect();
+    const pw = peek.offsetWidth;
+    const left = clamp(r.left + r.width / 2 - pw / 2, 8, innerWidth - pw - 8) + 'px';
+    if (peek.classList.contains('on')) {
+      peek.style.left = left;               // glide between dots
+    } else {
+      peek.style.transition = 'none';       // appear in place on first hover
+      peek.style.left = left;
+      void peek.offsetWidth;
+      peek.style.transition = '';
+    }
+    peek.classList.add('on');
+  }
+
+  /* ---------- State ---------- */
+  const labelEl = document.getElementById('label');
+  function setActive(i, animate) {
+    dots.forEach((d, j) => d.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    document.getElementById('count-cur').textContent = pad(i + 1);
+    const b = BAKES[i];
+    root.style.setProperty('--cur', b.bg);
+    labelEl.textContent = b.name + ' · ';
+    const p = document.createElement('span');
+    p.className = 'price';
+    p.textContent = '$' + b.price;
+    labelEl.append(p);
+    if (animate && !mqReduce.matches) {
+      labelEl.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 500, delay: 350, easing: 'cubic-bezier(0.22, 0.8, 0.3, 1)', fill: 'backwards' });
+    }
+  }
+
+  /* ---------- Bake change (measured panel wipe + parallax) ---------- */
+  function cover(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    let i = 0;
+    while (t > CT[i + 1]) i++;
+    let k = (t - CT[i]) / (CT[i + 1] - CT[i]);
+    k = k * k * (3 - 2 * k);
+    return CC[i] + (CC[i + 1] - CC[i]) * k;
+  }
+  const easeOutQuad = (k) => 1 - (1 - k) * (1 - k);
+  const tx = (el, px) => { el.style.transform = px ? `translate3d(${px.toFixed(2)}px,0,0)` : ''; };
+
+  let queued = null;    // a click made mid-wipe plays as soon as the wipe ends
+  let arriving = 0;
+  function go(to, dir, fromUser) {
+    to = (to + N) % N;
+    if (busy) { if (fromUser) queued = to === arriving ? null : [to, dir]; return; }
+    if (to === cur) return;
+    arriving = to;
+    const A = slides[cur], B = slides[to];
+    prime(to); prime(to + 1); prime(to - 1);
+    setActive(to, true);
+
+    const finish = () => {
+      A.el.classList.remove('is-current');
+      A.el.style.clipPath = '';
+      A.layers.forEach((l) => tx(l, 0));
+      B.layers.forEach((l) => tx(l, 0));
+      B.el.classList.remove('is-next');
+      B.el.classList.add('is-current');
+      A.el.setAttribute('aria-hidden', 'true');
+      B.el.removeAttribute('aria-hidden');
+      cur = to;
+      busy = false;
+      if (queued) { const q = queued; queued = null; go(q[0], q[1], true); }
+    };
+    if (mqReduce.matches) { finish(); return; }
+
+    busy = true;
+    const FW = 1440 * U;
+    B.layers.forEach((l, j) => tx(l, dir * FACTORS[j] * FW));
+    B.el.classList.add('is-next');
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = (now - t0) / DUR;
+      const c = cover(t);
+      A.el.style.clipPath = dir > 0 ? `inset(0 ${c * 100}% 0 0)` : `inset(0 0 0 ${c * 100}%)`;
+      A.layers.forEach((l) => tx(l, -dir * c * 0.14 * FW));
+      const k = easeOutQuad(clamp((t - 0.5) / 0.42, 0, 1));
+      B.layers.forEach((l, j) => tx(l, dir * (1 - k) * FACTORS[j] * FW));
+      if (t < 1 || k < 1) requestAnimationFrame(step);
+      else finish();
+    };
+    requestAnimationFrame(step);
+  }
+  // Arrows queue relative to the slide that is arriving, so two quick clicks move two slides.
+  const target = () => (queued ? queued[0] : busy ? arriving : cur);
+  const next = (u) => go((u ? target() : cur) + 1, 1, u);
+  const prev = (u) => go((u ? target() : cur) - 1, -1, u);
+
+  /* ---------- Controls ---------- */
+  const user = () => { lastUser = performance.now(); };
+  document.getElementById('next').addEventListener('click', () => { user(); next(true); });
+  document.getElementById('prev').addEventListener('click', () => { user(); prev(true); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { user(); next(true); }
+    else if (e.key === 'ArrowLeft') { user(); prev(true); }
+  });
+  let down = null;
+  stage.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+  addEventListener('pointerup', (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    down = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { user(); dx < 0 ? next(true) : prev(true); }
+  });
+  addEventListener('pointercancel', () => { down = null; });
+  setInterval(() => {
+    if (!document.hidden && !busy && slides.length && performance.now() - lastUser > IDLE_MS) next();
+  }, AUTO_MS);
+  addEventListener('resize', () => { setScale(); layoutWords(); });
+
+  /* ---------- Opening ---------- */
+  const reveal = () => root.classList.remove('pre');
+  function opening() {
+    if (mqReduce.matches) { reveal(); return; }
+    const FW = 1440 * U;
+    const ease = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
+    slides[cur].layers.forEach((l, j) => l.animate(
+      [{ transform: `translate3d(${FACTORS[j] * FW}px,0,0)` }, { transform: 'translate3d(0,0,0)' }],
+      { duration: 900, easing: ease }));
+    const rise = [['.logo', 250], ['.dots', 330], ['.count', 410], ['.prev', 490], ['.foot', 570], ['.next', 650]];
+    for (const [sel, delay] of rise) {
+      document.querySelector('.ui ' + sel).animate(
+        [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 1000, delay, easing: ease, fill: 'backwards' });
+    }
+    reveal();
+  }
+
+  /* ---------- Start ---------- */
+  setScale();
+  fetch('assets/v2/manifest.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}))
+    .then((m) => {
+      manifest = m || {};
+      BAKES.forEach((b, i) => slides.push(buildSlide(b, i)));
+      slides.forEach((s, i) => { if (i) s.el.setAttribute('aria-hidden', 'true'); });
+      slides[0].el.classList.add('is-current');
+      prime(0); prime(1); prime(-1);
+      setActive(0, false);
+      layoutWords();
+      const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+      Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+        measureFont();
+        layoutWords();
+        opening();
+        setTimeout(() => { for (let i = 0; i < N; i++) prime(i); }, 2500);
+      });
     });
-    dlgMedia.replaceChildren(m, ...extra);
-    modalOpen = true;
-    root.classList.add('modal-open');
-    dlg.showModal();
-    buildSlides(1 + extra.length);
-    if (!reduce) {
-      dlg.animate([{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }],
-        { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      m.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    }
-  }
-  function closeBake() {
-    if (!dlg.open) return;
-    if (reduce) { dlg.close(); return; }
-    const a = dlg.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px) scale(.98)' }],
-      { duration: 200, easing: 'ease-in' });
-    a.onfinish = () => dlg.close();
-  }
-  dlg.addEventListener('close', () => { modalOpen = false; root.classList.remove('modal-open'); dlgMedia.replaceChildren(); row.focus({ preventScroll: true }); });
-  dlg.addEventListener('cancel', e => { e.preventDefault(); closeBake(); });
-  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) closeBake(); });
-
-  /* ---------- Frame loop ---------- */
-  let last = now();
-  function tick() {
-    const n = now();
-    const dt = Math.min(0.1, Math.max(0, (n - last) / 1000));
-    last = n;
-    if (!dragging && !modalOpen) {
-      s += (AUTO + vel) * dt;
-      vel *= Math.pow(DECAY, dt);
-      if (Math.abs(vel) < 0.5) vel = 0;
-    }
-    s = mod(s, LOOP);
-    render(n);
-    requestAnimationFrame(tick);
-  }
-
-  layout();
-  render(now());
-  requestAnimationFrame(tick);
-  const relayout = () => { layout(); render(now()); };
-  addEventListener('resize', relayout);
-  if (phoneMQ.addEventListener) phoneMQ.addEventListener('change', relayout); else phoneMQ.addListener(relayout);
-
-  /* ---------- Entrance ---------- */
-  function entrance() {
-    const k = phoneMQ.matches ? 0.8 : u;      // px per design unit for travel distances
-    const E = 'cubic-bezier(.2,.8,.2,1)';
-    const anim = (el, kf, delay, duration, easing = E) =>
-      el && el.animate(kf, { duration, delay, easing, fill: 'backwards' });
-    const $ = sel => document.querySelector(sel);
-    const $$ = sel => Array.from(document.querySelectorAll(sel));
-
-    // Logo drops in (keeps its centring translateX)
-    anim($('.logo'), [
-      { opacity: 0, transform: `translateX(-50%) translateY(${-20 * k}px)` },
-      { opacity: 1, transform: 'translateX(-50%)' }
-    ], 60, 700);
-    anim($('.logo path:last-child'), [{ strokeDasharray: '0 60' }, { strokeDasharray: '60 0' }], 500, 900);
-
-    // Badge pops
-    anim($('.badge'), [
-      { opacity: 0, transform: 'scale(.6)' },
-      { opacity: 1, transform: 'scale(1.06)', offset: .62 },
-      { opacity: 1, transform: 'scale(1)' }
-    ], 260, 700, 'cubic-bezier(.3,.7,.3,1)');
-
-    // Headline lines rise out of a blur
-    $$('h1 span').forEach((el, i) =>
-      anim(el, [
-        { opacity: 0, transform: `translateY(${40 * k}px)`, filter: 'blur(14px)' },
-        { opacity: 1, transform: 'none', filter: 'blur(0px)' }
-      ], 380 + i * 130, 950));
-
-    // Subline
-    anim($('.sub'), [
-      { opacity: 0, transform: `translateY(${18 * k}px)`, filter: 'blur(6px)' },
-      { opacity: 1, transform: 'none', filter: 'blur(0px)' }
-    ], 700, 850);
-
-    // Card row rises in
-    anim(row, [{ opacity: 0, transform: `translateY(${110 * k}px)` }, { opacity: 1, transform: 'none' }], 820, 1200, 'cubic-bezier(.16,1,.3,1)');
-
-    // Button scales in
-    anim($('.cta'), [
-      { opacity: 0, transform: 'scale(.72)' },
-      { opacity: 1, transform: 'scale(1.04)', offset: .65 },
-      { opacity: 1, transform: 'scale(1)' }
-    ], 1150, 750);
-
-    // Notes fade in
-    anim($('.n-seen'), [{ opacity: 0 }, { opacity: 1 }], 1450, 600, 'ease-out');
-    anim($('.n-zero'), [{ opacity: 0 }, { opacity: 1 }], 1550, 600, 'ease-out');
-
-    // Doodle strokes draw themselves
-    const draw = (sel, delay, dur) => $$(sel).forEach((p, i) => {
-      p.style.strokeDasharray = '1 2';
-      const a = p.animate([{ strokeDashoffset: 1.05 }, { strokeDashoffset: 0 }],
-        { duration: dur, delay: delay + i * 140, easing: 'cubic-bezier(.55,.1,.35,1)', fill: 'backwards' });
-      a.onfinish = () => { p.style.strokeDasharray = ''; };
-    });
-    draw('.d-slash', 1300, 420);
-    draw('.d-seen', 1700, 1100);
-    draw('.d-seen-head', 2780, 260);
-    draw('.d-zero', 1800, 520);
-    draw('.d-zero-head', 2300, 220);
-  }
-
-  let shown = false;
-  const reveal = () => {
-    if (shown) return; shown = true;
-    root.classList.remove('pre');
-    if (!reduce) entrance();
-  };
-  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.race([fontsReady, new Promise(r => setTimeout(r, 1200))]).then(() => { relayout(); reveal(); });
+  setTimeout(reveal, 3000);    // failsafe
 })();
 </script>
 </body>
