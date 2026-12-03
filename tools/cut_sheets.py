@@ -1,9 +1,10 @@
 """Cut GPT product sheets into the per-item images the V2 page reads.
 
-Usage:  python tools/cut_sheets.py <folder-with-sheets>
+Usage:  python tools/cut_sheets.py sheets
 
-Each sheet is a square image laid out on an invisible 2x2 grid:
-  top-left = hero product, the other three quarters = ingredient pieces.
+Each sheet is a square image laid out roughly as a 2x2 grid:
+  top-left = hero product, the other three = ingredient pieces.
+Objects are found by their outlines, so they may spill over the centre lines.
 Files are matched to bakes by a leading number (01..10) or by a keyword in
 the file name (cranberry, rustic, scone, bagel, focaccia, garlic, cinnamon,
 sunflower, blueberry, cookie).
@@ -20,7 +21,7 @@ import sys
 from collections import Counter, deque
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageFilter
 
 SLUGS = [
     ("cranberry", ["cranberry", "walnut"]),
@@ -103,6 +104,82 @@ def remove_backdrop(im: Image.Image):
     return out, f"removed {kind} {cols}"
 
 
+def clean_alpha(im: Image.Image):
+    """Make near-opaque pixels solid, drop faint haze and remove stray specks."""
+    a = im.getchannel("A").point(lambda v: 0 if v < 40 else (255 if v >= 245 else v))
+    solid = a.point(lambda v: 255 if v else 0)
+    keep = solid.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(7))
+    a = ImageChops.darker(a, keep)
+    out = im.copy()
+    out.putalpha(a)
+    return out
+
+
+def find_objects(im: Image.Image):
+    """Find the 4 objects by their outlines (not by fixed quarters, since GPT's objects
+    often spill over the centre lines). Returns [hero, piece1, piece2, piece3], each
+    cropped and isolated, ordered top-left, top-right, bottom-left, bottom-right."""
+    W, H = im.size
+    S = 256
+    k = W / S
+    small = im.getchannel("A").resize((S, round(H / k)), Image.BILINEAR)
+    sw, sh = small.size
+    # dilate so a loose cluster (e.g. 4 cranberries) counts as one object
+    mask = small.point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(5))
+    px = mask.tobytes()
+    label = [0] * (sw * sh)
+    comps = []
+    for start in range(sw * sh):
+        if not px[start] or label[start]:
+            continue
+        lab = len(comps) + 1
+        stack, pts = [start], []
+        label[start] = lab
+        while stack:
+            i = stack.pop()
+            pts.append(i)
+            x, y = i % sw, i // sw
+            for j in ((i - 1) if x else -1, (i + 1) if x < sw - 1 else -1, i - sw, i + sw):
+                if 0 <= j < sw * sh and px[j] and not label[j]:
+                    label[j] = lab
+                    stack.append(j)
+        comps.append(pts)
+    comps.sort(key=len, reverse=True)
+    big = comps[:4]
+    if len(big) < 4:
+        print(f"  ! found only {len(big)} objects")
+
+    def centre(pts):
+        return (sum(p % sw for p in pts) / len(pts) / sw, sum(p // sw for p in pts) / len(pts) / sh)
+
+    slots = [None] * 4
+    rest = []
+    for pts in big:
+        cx, cy = centre(pts)
+        q = (1 if cx > 0.5 else 0) + (2 if cy > 0.5 else 0)
+        (rest.append(pts) if slots[q] else slots.__setitem__(q, pts))
+    for pts in rest:                      # two objects in one quarter: fill the gaps in order
+        slots[slots.index(None)] = pts
+
+    out = []
+    for pts in slots:
+        if pts is None:
+            out.append(None)
+            continue
+        m = Image.new("L", (sw, sh), 0)
+        mp = m.load()
+        for p in pts:
+            mp[p % sw, p // sw] = 255
+        m = m.filter(ImageFilter.MaxFilter(3)).resize((W, H), Image.BILINEAR).point(lambda v: 255 if v > 0 else 0)
+        iso = im.copy()
+        iso.putalpha(ImageChops.darker(im.getchannel("A"), m))
+        box = iso.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
+        pad = 6
+        box = (max(0, box[0] - pad), max(0, box[1] - pad), min(W, box[2] + pad), min(H, box[3] + pad))
+        out.append(iso.crop(box))
+    return out
+
+
 def cut(path: Path, slug: str, manifest: dict):
     im = Image.open(path).convert("RGBA")
     if im.width != im.height:
@@ -114,22 +191,15 @@ def cut(path: Path, slug: str, manifest: dict):
     else:
         im, note = remove_backdrop(im)
     print(f"  {path.name} -> {slug}  ({note})")
+    im = clean_alpha(im)
 
-    hw, hh = im.width // 2, im.height // 2
-    quads = [(0, 0), (hw, 0), (0, hh), (hw, hh)]
+    items = find_objects(im)
     sizes = []
-    for n, (qx, qy) in enumerate(quads):
-        cell = im.crop((qx, qy, qx + hw, qy + hh))
-        box = cell.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
-        if not box:
-            print(f"  ! quarter {n} is empty")
+    for n, item in enumerate(items):
+        if item is None:
+            print(f"  ! no object found for slot {n}")
             sizes.append(None)
             continue
-        if box[0] <= 1 or box[1] <= 1 or box[2] >= hw - 1 or box[3] >= hh - 1:
-            print(f"  ! item {n} touches its quarter's edge; it may be cut off")
-        pad = 6
-        box = (max(0, box[0] - pad), max(0, box[1] - pad), min(hw, box[2] + pad), min(hh, box[3] + pad))
-        item = cell.crop(box)
         cap = HERO_MAX if n == 0 else PIECE_MAX
         k = min(1, cap / max(item.size))
         if k < 1:

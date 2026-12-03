@@ -286,7 +286,7 @@
     ],
   ];
   const SHADOWS = [[345, 650, 170, 24], [1305, 640, 160, 22], [1065, 760, 150, 22]];
-  const HERO = { cx: 720, bottom: 708, maxW: 520, maxH: 540, mMaxW: 420, mMaxH: 460 };
+  const HERO = { cx: 720, bottom: 708, maxW: 480, maxH: 500, mMaxW: 360, mMaxH: 400 };
   const PHOTO = { w: 330, h: 440, mw: 300, mh: 400 };
 
   const LAYER_NAMES = ['word', 'shadow', 'hero', 'fruit', 'corner'];
@@ -634,10 +634,13 @@
     .then((m) => {
       manifest = m || {};
       BAKES.forEach((b, i) => slides.push(buildSlide(b, i)));
-      slides.forEach((s, i) => { if (i) s.el.setAttribute('aria-hidden', 'true'); });
-      slides[0].el.classList.add('is-current');
-      prime(0); prime(1); prime(-1);
-      setActive(0, false);
+      // A link like  #cranberry  opens on that bake (and holds it a few seconds before autoplay).
+      const fromHash = BAKES.findIndex((b) => '#' + b.slug === location.hash.toLowerCase());
+      if (fromHash >= 0) { cur = arriving = fromHash; user(); }
+      slides.forEach((s, i) => { if (i !== cur) s.el.setAttribute('aria-hidden', 'true'); });
+      slides[cur].el.classList.add('is-current');
+      prime(cur); prime(cur + 1); prime(cur - 1);
+      setActive(cur, false);
       layoutWords();
       const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
       Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1500))]).then(() => {
@@ -648,6 +651,10 @@
       });
     });
   setTimeout(reveal, 3000);    // failsafe
+  addEventListener('hashchange', () => {
+    const i = BAKES.findIndex((b) => '#' + b.slug === location.hash.toLowerCase());
+    if (i >= 0 && slides.length) { user(); go(i, i > target() ? 1 : -1, true); }
+  });
 })();
 </script>
 </body>
