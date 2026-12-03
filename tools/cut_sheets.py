@@ -107,9 +107,29 @@ def remove_backdrop(im: Image.Image):
 def clean_alpha(im: Image.Image):
     """Make near-opaque pixels solid, drop faint haze and remove stray specks."""
     a = im.getchannel("A").point(lambda v: 0 if v < 40 else (255 if v >= 245 else v))
-    solid = a.point(lambda v: 255 if v else 0)
-    keep = solid.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(7))
-    a = ImageChops.darker(a, keep)
+    # Remove small islands (GPT's coloured edge specks) but keep thin parts that are
+    # attached to an object, like wheat whiskers or a rosemary needle.
+    w, h = a.size
+    px = bytearray(a.tobytes())
+    seen = bytearray(w * h)
+    min_area = max(60, (w * h) // 8000)
+    for start in range(w * h):
+        if not px[start] or seen[start]:
+            continue
+        seen[start] = 1
+        stack, comp = [start], [start]
+        while stack:
+            i = stack.pop()
+            x = i % w
+            for j in ((i - 1) if x else -1, (i + 1) if x < w - 1 else -1, i - w, i + w):
+                if 0 <= j < w * h and px[j] and not seen[j]:
+                    seen[j] = 1
+                    stack.append(j)
+                    comp.append(j)
+        if len(comp) < min_area:
+            for i in comp:
+                px[i] = 0
+    a = Image.frombytes("L", (w, h), bytes(px))
     out = im.copy()
     out.putalpha(a)
     return out
