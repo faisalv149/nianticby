@@ -198,7 +198,19 @@
   .stage { transition: transform 0.8s var(--ease); }
   html.details-open .stage { transform: translateX(calc(-0.5 * (min(480px, 40vw) + 20px))); }
   .dots, .count, .foot, .arrow { transition: opacity 0.4s; }
-  html.details-open :is(.dots, .count, .foot, .arrow, .peek, .dock) { opacity: 0 !important; pointer-events: none; }
+  html.details-open :is(.dots, .count, .foot, .arrow, .peek, .dock, .credit) { opacity: 0 !important; pointer-events: none; }
+
+  /* "Made by Roger" credit: small and quiet, above the previous arrow */
+  .ui .credit {
+    position: absolute; left: calc(50 * var(--n)); bottom: calc(115 * var(--n));
+    display: flex; align-items: center; gap: calc(8 * var(--n));
+    font: 500 calc(12.5 * var(--n))/1 Inter, sans-serif; letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.8); opacity: 0.85;
+    transition: opacity 0.25s, color 0.25s;
+  }
+  .credit img { width: calc(24 * var(--n)); height: calc(24 * var(--n)); border-radius: 50%; display: block; }
+  .ui .credit:hover { opacity: 1; color: #fff; }
+  .ui .credit:focus-visible { outline-offset: 4px; border-radius: 999px; }
 
   /* ---------- Contact dock: frosted glass, collapsed to one button above the next arrow ---------- */
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -395,6 +407,8 @@
     /* above the next arrow (phone arrow: 48px, 8px from the right, 12px from the bottom) */
     .dock { --tile: 44px; --pad: 5px; --gap: 7px; right: calc(32px - var(--tile) / 2 - var(--pad)); bottom: 70px; }
     .dock-btn::after, .dock-toggle::after { display: none; }
+    .ui .credit { left: 21px; bottom: 104px; gap: 6px; font-size: 11px; letter-spacing: 0.04em; }
+    .credit img { width: 22px; height: 22px; }
     .foot { bottom: 14px; width: calc(100vw - 130px); }
     .label { font-size: 15px; white-space: normal; }
     .foot { gap: 11px; }
@@ -470,6 +484,11 @@
   <button class="arrow next rise" id="next" type="button" aria-label="Next bake">
     <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20 M16 6l8 8-8 8"/></svg>
   </button>
+
+  <a class="credit rise" href="https://www.copyroger.com/meet" target="_blank" rel="noopener" aria-label="Made by Roger (opens copyroger.com)">
+    <img src="assets/roger-logo.webp" alt="" width="24" height="24" decoding="async">
+    <span>Made by Roger</span>
+  </a>
 
   <!-- Contact dock (iOS glass). Links are set from CONTACT in the script. -->
   <nav class="dock rise" id="dock" aria-label="Contact">
@@ -1107,7 +1126,7 @@
     slides[cur].layers.forEach((l, j) => l.animate(
       [{ transform: `translate3d(${FACTORS[j] * FW}px,0,0)` }, { transform: 'translate3d(0,0,0)' }],
       { duration: 900, easing: ease }));
-    const rise = [['.logo', 250], ['.dots', 330], ['.count', 410], ['.prev', 490], ['.foot', 570], ['.next', 650], ['.dock', 730]];
+    const rise = [['.logo', 250], ['.dots', 330], ['.count', 410], ['.prev', 490], ['.foot', 570], ['.next', 650], ['.dock', 730], ['.credit', 730]];
     for (const [sel, delay] of rise) {
       document.querySelector('.ui ' + sel).animate(
         [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }],
