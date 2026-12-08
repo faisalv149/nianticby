@@ -19,8 +19,9 @@
  * data-ink="#2a2119"   icon colour; a page can also set --roger-ink on <html> to change it live.
  * data-mobile-bar="true"  on phones (640px and narrower) the round contact button becomes a bar
  *                      stuck along the bottom (Call · Text · Directions) with the pill just above it.
- *                      A page that scrolls gets the bar the first time the visitor scrolls down;
- *                      a page that doesn't scroll (a full-screen slider) has it from the start.
+ *                      A page that scrolls gets the bar when the visitor scrolls down, and the round
+ *                      button back when they scroll up; a page that doesn't scroll (a full-screen
+ *                      slider) has the bar the whole time.
  *                      --roger-strip grows to make room (and animates), so the page's own bottom
  *                      content moves up above the bar.
  *
@@ -400,9 +401,11 @@
         const el = document.scrollingElement || root;
         return el.scrollHeight > innerHeight + 40 && getComputedStyle(document.body).overflowY !== 'hidden' && getComputedStyle(root).overflowY !== 'hidden';
       };
+      let fixedBar = false;   // true on a page that can't scroll: the bar then stays for good
       const show = () => { if (!barOn && mq.matches) { barOn = true; apply(); } };
+      const hide = () => { if (barOn && !fixedBar) { barOn = false; apply(); } };
       // no scrolling on this page: the bar is there from the start (no animation on first paint)
-      const checkStatic = () => { if (!barOn && mq.matches && !canScroll()) show(); };
+      const checkStatic = () => { if (!barOn && mq.matches && !canScroll()) { fixedBar = true; show(); } };
       checkStatic();
       addEventListener('load', checkStatic);
       // from here on, changes to the strip glide
@@ -410,7 +413,15 @@
         const t = root.style.transition;
         root.style.transition = (t ? t + ', ' : '') + '--roger-strip 0.6s cubic-bezier(0.32, 0.72, 0, 1)';
       }));
-      addEventListener('scroll', () => { if (scrollY > 24 && !isHidden()) show(); }, { passive: true });
+      // scrolling down opens the bar; scrolling back up returns it to the round button
+      let lastY = scrollY;
+      addEventListener('scroll', () => {
+        const y = scrollY, dy = y - lastY;
+        if (Math.abs(dy) < 6) return;
+        lastY = y;
+        if (dy > 0 && y > 24 && !isHidden()) show();
+        else if (dy < 0) hide();
+      }, { passive: true });
       mq.addEventListener('change', () => { checkStatic(); apply(); });
     }
 
