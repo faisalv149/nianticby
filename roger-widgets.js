@@ -41,7 +41,7 @@
   const script = document.currentScript;
   const cfg = Object.assign({}, script ? script.dataset : {}, window.ROGER_WIDGETS || {});
 
-  const CREDIT_URL = 'https://www.copyroger.com/meet';
+  const CREDIT_URL = 'https://www.copyroger.com/';
   const STRIP = 72;      // px reserved along the bottom (pill + contact button + breathing room)
   const BAR_STRIP = 120; // the same with the phone contact bar showing (bar 58 + pill above it)
   const MOBILE = '(max-width: 640px)';
