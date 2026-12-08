@@ -6,21 +6,19 @@
  *   <script src="roger-widgets.js" defer
  *     data-phone="+15551234567"            Call button (tel:)
  *     data-sms="+15551234567"              Message button (sms:)
- *     data-email="hello@example.com"       Email button (mailto:)
  *     data-map="https://maps.google.com/?q=..."   Directions button
- *     data-instagram="https://instagram.com/..."  Instagram button
  *   ></script>
  *
- * Every data- attribute is optional. Call, Message and Directions always appear, so the
- * widget is the same on every site; one left empty shows as a dimmed, inactive slot.
- * Email and Instagram appear only when given. Never invent a number: leave it empty.
+ * Every data- attribute is optional. The widget always has exactly three buttons, Call,
+ * Message (Text) and Directions, so it is the same on every site; one left empty shows as a
+ * dimmed, inactive slot. Never invent a number: leave it empty.
  * data-delay="1200"    waits that many ms before fading in.
  * data-hide-on="a b"   hides both widgets while <html> has class a or b (a loader, an open panel).
  * data-demo="false"    turns off the one-time peek (the contact button opens for a moment
  *                      shortly after the page appears, then tucks away).
  * data-ink="#2a2119"   icon colour; a page can also set --roger-ink on <html> to change it live.
  * data-mobile-bar="true"  on phones (640px and narrower) the round contact button becomes a bar
- *                      stuck along the bottom (Call · Text · Directions …) with the pill just above it.
+ *                      stuck along the bottom (Call · Text · Directions) with the pill just above it.
  *                      A page that scrolls gets the bar the first time the visitor scrolls down;
  *                      a page that doesn't scroll (a full-screen slider) has it from the start.
  *                      --roger-strip grows to make room (and animates), so the page's own bottom
@@ -56,23 +54,17 @@
   const ICONS = {
     phone: '<path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/>',
     sms: '<path d="M12 3.2c-5.5 0-10 3.6-10 8 0 2.4 1.3 4.6 3.4 6.1-.2 1.4-.9 2.6-1.9 3.5 2 .1 3.9-.6 5.4-1.8 1 .3 2 .4 3.1.4 5.5 0 10-3.6 10-8.2s-4.5-8-10-8z"/>',
-    email: '<path d="M3.5 5h17A1.5 1.5 0 0 1 22 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 17.5v-11A1.5 1.5 0 0 1 3.5 5zm.9 2.2v.3l7.6 5.2 7.6-5.2v-.3zm0 2.7V16.8h15.2V9.9L12 15.1z"/>',
     map: '<path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/>',
-    instagram: '<path fill-rule="evenodd" d="M7.8 2.5h8.4a5.3 5.3 0 0 1 5.3 5.3v8.4a5.3 5.3 0 0 1-5.3 5.3H7.8a5.3 5.3 0 0 1-5.3-5.3V7.8a5.3 5.3 0 0 1 5.3-5.3zm0 2a3.3 3.3 0 0 0-3.3 3.3v8.4a3.3 3.3 0 0 0 3.3 3.3h8.4a3.3 3.3 0 0 0 3.3-3.3V7.8a3.3 3.3 0 0 0-3.3-3.3zM12 7.3a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4zm0 2a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4zm5-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/>',
   };
 
-  // Listed top to bottom; the last one sits nearest the toggle.
-  // Call, Message and Directions are always shown, so every site has the same widget;
-  // one without a value stays as a dimmed, inactive slot until the detail is filled in.
-  // Email and Instagram appear only when given.
+  // Listed top to bottom; the last one sits nearest the toggle. Always these three, so every
+  // site has the same widget; one without a value stays as a dimmed, inactive slot.
   const ACTIONS = [
-    cfg.instagram && { key: 'instagram', tip: 'Instagram', href: cfg.instagram, ext: true },
-    cfg.email && { key: 'email', tip: 'Email', href: 'mailto:' + cfg.email },
     { key: 'map', tip: 'Directions', href: cfg.map, ext: true },
     { key: 'sms', tip: 'Message', href: cfg.sms && 'sms:' + digits(cfg.sms) },
     { key: 'phone', tip: cfg.phone ? 'Call ' + prettyPhone(cfg.phone) : 'Call', href: cfg.phone && 'tel:' + digits(cfg.phone) },
-  ].filter(Boolean);
-  const SHORT = { phone: 'Call', sms: 'Text', map: 'Directions', email: 'Email', instagram: 'Instagram' };
+  ];
+  const SHORT = { phone: 'Call', sms: 'Text', map: 'Directions' };
 
   const CSS = `
     :host { all: initial; }
